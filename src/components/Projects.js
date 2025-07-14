@@ -38,14 +38,12 @@ const projects = [
 		active: true,
 	},
 	{
-		title: "SnowLoco",
+		title: "Inver Grove Heights Planning Commision",
 		description:
-			"SnowLoco allows users to report their own totals and see what others are experiencing, all on an interactive map.",
-		imageUrl:
-			"https://snowloco.com/static/media/snowloco_logo_black.66e1394668b5392b03b2.png",
-		services: ["Snow Reporting", "Interactive Map"],
-		link: "https://snowloco.com",
-		email: "connor@snowloco.com",
+			"Help the City of Inver Grove Heights to review land use applications and make recommendations to the City Council. Selected to a 3 year term in 2025 by the City Council.",
+		imageUrl: "https://www.ighmn.gov/ImageRepository/Document?documentID=9054",
+		services: ["City Planning", "Land Use", "Community Development"],
+		link: "https://www.ighmn.gov/1250/Planning-Commission",
 		active: true,
 	},
 	{
@@ -55,6 +53,17 @@ const projects = [
 		imageUrl: ops,
 		active: true,
 		services: ["Web Applications", "SaaS", "Mobile Applications"],
+	},
+	{
+		title: "SnowLoco",
+		description:
+			"SnowLoco allows users to report their own totals and see what others are experiencing, all on an interactive map.",
+		imageUrl:
+			"https://snowloco.com/static/media/snowloco_logo_black.66e1394668b5392b03b2.png",
+		services: ["Snow Reporting", "Interactive Map"],
+		link: "https://snowloco.com",
+		email: "connor@snowloco.com",
+		active: false,
 	},
 	{
 		title: "No Line Feast",
@@ -88,12 +97,12 @@ function Projects() {
 	return (
 		<Box my={4}>
 			<Typography variant="h2" gutterBottom>
-				Projects & Companies
+				Achievements
 			</Typography>
 			<Typography variant="body1" gutterBottom>
-				All of these projects were created by Connor Gosell. Some are active and
-				some are not. If you have any questions about any of these projects,
-				feel free to reach out to me.
+				All of these projects, companies or positions were created or run by
+				Connor Gosell. Some are active and some are not. If you have any
+				questions about any of these items, feel free to reach out to me!
 			</Typography>
 			<Grid container spacing={4}>
 				{projects.map((project, index) => (
