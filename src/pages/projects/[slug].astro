@@ -33,7 +33,7 @@ const node: Record<string, unknown> = {
   '@type': d.schemaType,
   '@id': abs(path) + '#project',
   name: d.title,
-  description: d.summary,
+  description: d.description,
   url: d.url ?? abs(path),
   creator: { '@id': PERSON_ID },
   author: { '@id': PERSON_ID },
@@ -51,7 +51,7 @@ if (d.url) node.sameAs = d.url;
 
 <Base
   title={d.title}
-  description={d.summary}
+  description={d.description}
   path={path}
   ogType="article"
   schema={[node]}
@@ -126,5 +126,5 @@ if (d.url) node.sameAs = d.url;
     )
   }
 
-  <p><a href="/projects/">← All projects</a> · <a href="/about/">About Connor</a></p>
+  <p><a href="/projects/">← All projects</a> · <a href="/about/">About me</a></p>
 </Base>

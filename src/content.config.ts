@@ -6,8 +6,10 @@ const projects = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
-      /** Entity-first, quotable sentence shown at the top and used as the meta description. */
+      /** First-person summary shown on the page and on cards. */
       summary: z.string(),
+      /** Third-person, entity-first sentence for meta description, JSON-LD and llms.txt. */
+      description: z.string(),
       kicker: z.string(),
       status: z.enum(['Live', 'In production', 'In progress', 'Archived']),
       started: z.string().optional(),

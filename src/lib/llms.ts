@@ -33,7 +33,7 @@ export async function buildLlmsTxt() {
     `- [Resume PDF](${abs('/resume.pdf')}): Downloadable resume generated from the same data as /experience/`,
     '',
     '## Projects',
-    ...projects.map((p) => `- [${p.data.title}](${abs(projectPath(p.id))}): ${p.data.summary}`),
+    ...projects.map((p) => `- [${p.data.title}](${abs(projectPath(p.id))}): ${p.data.description}`),
     '',
   ];
   if (posts.length) {
