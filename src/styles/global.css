@@ -297,7 +297,8 @@ main {
   padding: 1.5rem 0 1rem;
 }
 .intro img {
-  width: 160px;
+  order: -1;
+  width: 112px;
   height: auto;
   border-radius: 50%;
   border: 1px solid var(--line);
@@ -309,6 +310,7 @@ main {
     gap: 3rem;
   }
   .intro img {
+    order: 0;
     width: 200px;
   }
 }
@@ -416,6 +418,9 @@ main {
 .todo ul {
   margin: 0.4rem 0 0;
   padding-left: 1.2rem;
+}
+.crumbs {
+  margin-bottom: 0.75rem;
 }
 .crumbs ol {
   display: flex;

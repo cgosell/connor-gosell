@@ -11,8 +11,16 @@
       "countryCode": "US"
     },
     "profiles": [
-      { "network": "GitHub", "username": "cgosell", "url": "https://github.com/cgosell" },
-      { "network": "LinkedIn", "username": "connor-g-669b1b131", "url": "https://www.linkedin.com/in/connor-g-669b1b131" }
+      {
+        "network": "GitHub",
+        "username": "cgosell",
+        "url": "https://github.com/cgosell"
+      },
+      {
+        "network": "LinkedIn",
+        "username": "connor-g-669b1b131",
+        "url": "https://www.linkedin.com/in/connor-g-669b1b131"
+      }
     ]
   },
   "work": [
@@ -31,7 +39,6 @@
       "url": "https://www.bestbuy.com",
       "startDate": "2018",
       "endDate": "2020",
-      "summary": "Store inventory integrity.",
       "highlights": []
     },
     {
@@ -40,7 +47,6 @@
       "url": "https://www.bestbuy.com",
       "startDate": "2019",
       "endDate": "2019",
-      "summary": "Corporate internship.",
       "highlights": []
     },
     {
@@ -49,7 +55,6 @@
       "url": "https://www.bestbuy.com",
       "startDate": "2016",
       "endDate": "2018",
-      "summary": "Started in stores in customer service and home theater sales.",
       "highlights": []
     },
     {
@@ -116,20 +121,80 @@
     }
   ],
   "skills": [
-    { "name": "Languages and frameworks", "keywords": ["JavaScript", "Node.js", "React", "SQL"] },
-    { "name": "Data and backend", "keywords": ["PostgreSQL", "Supabase", "Edge functions", "Scheduled jobs (cron)", "Multi-tenant data modeling"] },
-    { "name": "Platform", "keywords": ["Netlify", "Serverless", "Twilio", "Transactional email"] },
-    { "name": "Hardware", "keywords": ["Raspberry Pi", "Sensors", "Relay control"] },
-    { "name": "Web", "keywords": ["Technical SEO", "Structured data", "Accessibility"] }
+    {
+      "name": "Languages and frameworks",
+      "keywords": [
+        "JavaScript",
+        "Node.js",
+        "React",
+        "SQL"
+      ]
+    },
+    {
+      "name": "Data and backend",
+      "keywords": [
+        "PostgreSQL",
+        "Supabase",
+        "Edge functions",
+        "Scheduled jobs (cron)",
+        "Multi-tenant data modeling"
+      ]
+    },
+    {
+      "name": "Platform",
+      "keywords": [
+        "Netlify",
+        "Serverless",
+        "Twilio",
+        "Transactional email"
+      ]
+    },
+    {
+      "name": "Hardware",
+      "keywords": [
+        "Raspberry Pi",
+        "Sensors",
+        "Relay control"
+      ]
+    },
+    {
+      "name": "Web",
+      "keywords": [
+        "Technical SEO",
+        "Structured data",
+        "Accessibility"
+      ]
+    }
   ],
   "projects": [
-    { "name": "Greenhouse monitoring and control", "url": "https://connorgosell.com/projects/greenhouse-monitoring/" },
-    { "name": "Gosell Gardens platform", "url": "https://connorgosell.com/projects/gosell-gardens-platform/" },
-    { "name": "Snowloco", "url": "https://connorgosell.com/projects/snowloco/" },
-    { "name": "AI sales agent", "url": "https://connorgosell.com/projects/ai-sales-agent/" },
-    { "name": "Barn feed tracker", "url": "https://connorgosell.com/projects/barn-feed-tracker/" },
-    { "name": "minnesotaarborvitae.com", "url": "https://connorgosell.com/projects/minnesota-arborvitae/" },
-    { "name": "kirillkaprizov.com", "url": "https://connorgosell.com/projects/kirill-kaprizov/" }
+    {
+      "name": "Greenhouse monitoring and control",
+      "url": "https://connorgosell.com/projects/greenhouse-monitoring/"
+    },
+    {
+      "name": "Gosell Gardens platform",
+      "url": "https://connorgosell.com/projects/gosell-gardens-platform/"
+    },
+    {
+      "name": "Snowloco",
+      "url": "https://connorgosell.com/projects/snowloco/"
+    },
+    {
+      "name": "AI sales agent",
+      "url": "https://connorgosell.com/projects/ai-sales-agent/"
+    },
+    {
+      "name": "Barn feed tracker",
+      "url": "https://connorgosell.com/projects/barn-feed-tracker/"
+    },
+    {
+      "name": "minnesotaarborvitae.com",
+      "url": "https://connorgosell.com/projects/minnesota-arborvitae/"
+    },
+    {
+      "name": "kirillkaprizov.com",
+      "url": "https://connorgosell.com/projects/kirill-kaprizov/"
+    }
   ],
   "meta": {
     "lastModified": "2026-12-05",
