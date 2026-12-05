@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostList from '../components/PostList.astro';
+import avatar from '../assets/cartoonface.png';
+import { getProjects, getPosts } from '../lib/content';
+import { NOW } from '../data/now';
+
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.featured);
+const posts = (await getPosts()).slice(0, 3);
+---
+
+<Base
+  title="Connor Gosell · Software engineer in Minnesota"
+  bareTitle
+  description="Connor Gosell is a software engineer in Minnesota. He builds production software for his own businesses, Gosell Gardens and All Round Contracting, and works as a Digital Engineer 2 at Best Buy."
+  path="/"
+>
+  <section class="intro">
+    <div>
+      <h1>Hi, I'm Connor.</h1>
+      <p class="lede">
+        <strong>Connor Gosell is a software engineer in Minnesota</strong> who works as a Digital Engineer 2 at Best Buy
+        and builds the software his own businesses run on. I own <a href="/about/#businesses">Gosell Gardens</a>, a family farm,
+        and <a href="/about/#businesses">All Round Contracting</a>, a snow removal and landscaping company, and I'm building
+        <a href="/projects/snowloco/">Snowloco</a>, a CRM for snow removal businesses.
+      </p>
+      <p>
+        Outside of code I'm vice chair of the <a href="/community/">Inver Grove Heights Planning Commission</a>, I coach
+        soccer, and I grow a lot of plants.
+      </p>
+    </div>
+    <Image src={avatar} alt="Cartoon portrait of Connor Gosell" width={220} height={233} loading="eager" />
+  </section>
+
+  <section aria-labelledby="now-heading">
+    <div class="section-head">
+      <h2 id="now-heading">What I'm building now</h2>
+      <a href="/now/">More on /now</a>
+    </div>
+    <ul>
+      {NOW.focus.map((f) => <li set:html={f} />)}
+    </ul>
+  </section>
+
+  <section aria-labelledby="projects-heading">
+    <div class="section-head">
+      <h2 id="projects-heading">Featured projects</h2>
+      <a href="/projects/">All projects</a>
+    </div>
+    <div class="grid">
+      {featured.map((p) => <ProjectCard project={p} />)}
+    </div>
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section aria-labelledby="writing-heading">
+        <div class="section-head">
+          <h2 id="writing-heading">Writing</h2>
+          <a href="/writing/">All posts</a>
+        </div>
+        <PostList posts={posts} />
+      </section>
+    )
+  }
+</Base>

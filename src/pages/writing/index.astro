@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../lib/content';
+
+const posts = await getPosts();
+---
+
+<Base
+  title="Writing"
+  description="Build notes by Connor Gosell on the software behind his businesses: IoT alerting, small business platforms on Supabase and Netlify, and building a SaaS for snow removal."
+  path="/writing/"
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Writing', path: '/writing/' }]}
+>
+  <h1>Writing</h1>
+  <p class="lede">
+    Build notes on the systems behind my projects: what I built, why, and what I'd change. Subscribe with
+    <a href="/rss.xml">RSS</a>.
+  </p>
+  {posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">The first posts are being written. In the meantime, the <a href="/projects/">project case studies</a> cover the same ground.</p>}
+</Base>

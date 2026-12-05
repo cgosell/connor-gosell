@@ -1,0 +1,22 @@
+---
+import type { Project } from '../lib/content';
+import { projectPath } from '../lib/content';
+interface Props {
+  project: Project;
+  headingLevel?: 'h2' | 'h3';
+}
+const { project, headingLevel = 'h3' } = Astro.props;
+const { title, kicker, summary, status, stack } = project.data;
+const H = headingLevel;
+---
+
+<article class="card">
+  <p class="kicker">{kicker} · <span class="status">{status}</span></p>
+  <H class="card-title"><a href={projectPath(project.id)}>{title}</a></H>
+  <p>{summary}</p>
+  {stack.length > 0 && (
+    <ul class="tags" aria-label="Stack">
+      {stack.slice(0, 5).map((s) => <li>{s}</li>)}
+    </ul>
+  )}
+</article>

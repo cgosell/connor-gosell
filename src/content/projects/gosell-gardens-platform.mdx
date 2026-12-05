@@ -1,0 +1,79 @@
+---
+title: Gosell Gardens platform
+kicker: E-commerce · Operations
+summary: Connor Gosell built the full software platform for Gosell Gardens, his family farm in Inver Grove Heights, Minnesota, covering the online store, orders, inventory, invoicing and payments, egg sales, job applications and the admin tools staff use day to day.
+status: In production
+started: '2024'
+role: Owner and sole engineer
+org: gosellGardens
+url: https://gosellgardens.com
+featured: true
+order: 2
+schemaType: WebSite
+stack: [Netlify, Supabase Postgres, Supabase Auth, Supabase Edge Functions, JavaScript, React, Transactional email]
+results:
+  - One system runs the farm's sales, inventory and back office instead of a stack of separate subscriptions.
+  - Staff manage orders, stock and applications from admin screens built around how the farm actually works.
+  - The same backend now also hosts the greenhouse monitor and the AI sales agent.
+next:
+  - Point-of-sale mode for farm-stand and market days that syncs with online inventory.
+  - Better reporting on what sells by season, to plan next year's growing.
+related: [greenhouse-monitoring, ai-sales-agent, barn-feed-tracker]
+todo:
+  - Add 2–3 screenshots (storefront, an admin screen with test data). Nothing with customer names, addresses or order details.
+  - Confirm the stack list, and name the payment provider if you are comfortable with that.
+  - Add metrics you are happy to make public, e.g. orders per season or number of products.
+  - Check the "Key decisions" section matches how you actually built it.
+---
+import Diagram from '../../components/Diagram.astro';
+
+## The problem
+
+Gosell Gardens grew out of a backyard nursery (Connors Plants) into a farm with three employees selling annuals, perennials, trees, shrubs, produce and eggs. Off-the-shelf tools each covered one slice, didn't talk to each other, and charged monthly for features the farm didn't need. Inventory that changes every day with the weather and the season needed to be the same number everywhere.
+
+## My role
+
+I own the business and wrote all of its software: data model, storefront, admin tools, integrations and hosting.
+
+## Architecture
+
+<Diagram
+  caption="Gosell Gardens platform: a static-first site on Netlify, Supabase for data, auth and server-side logic, and admin tools on the same backend."
+  columns={[
+    { title: 'People', nodes: [
+      { id: 'customer', label: 'Customers', sub: 'store, eggs, jobs' },
+      { id: 'staff', label: 'Staff and owner', sub: 'admin tools' },
+    ]},
+    { title: 'Netlify', nodes: [
+      { id: 'site', label: 'Website', sub: 'storefront + admin' },
+    ]},
+    { title: 'Supabase', nodes: [
+      { id: 'auth', label: 'Auth', sub: 'admin roles' },
+      { id: 'db', label: 'Postgres', sub: 'products, orders, stock' },
+      { id: 'fn', label: 'Edge functions', sub: 'payments, email' },
+    ]},
+    { title: 'Services', nodes: [
+      { id: 'pay', label: 'Payments', sub: 'processor' },
+      { id: 'mail', label: 'Email', sub: 'receipts, invoices' },
+    ]},
+  ]}
+  edges={[
+    { from: 'customer', to: 'site' },
+    { from: 'staff', to: 'site' },
+    { from: 'site', to: 'auth' },
+    { from: 'site', to: 'db' },
+    { from: 'site', to: 'fn' },
+    { from: 'fn', to: 'pay' },
+    { from: 'fn', to: 'mail' },
+  ]}
+/>
+
+## Key decisions and trade-offs
+
+**Managed backend over custom servers.** Supabase gives Postgres, auth, storage and serverless functions without servers to patch. For a business where the engineer is also the owner, time spent on infrastructure is time not spent on the farm.
+
+**Inventory lives in one table.** The storefront, admin screens and invoices all read the same stock records, so an item sold at the farm and an item sold online come out of the same count.
+
+**Admin tools are first-class.** Most of the value is in the back office: receiving stock, fulfilling orders, invoicing and reviewing job applications. Those screens got as much care as the storefront.
+
+**Server-side work stays server-side.** Anything involving payments or credentials runs in edge functions, never in the browser, and access rules live in the database rather than only in the UI.

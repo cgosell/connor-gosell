@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Todo from '../components/Todo.astro';
+
+const sections = [
+  {
+    title: 'Platform I reach for first',
+    items: [
+      ['Netlify', 'Hosting for every site I run, including this one. Static first, functions when needed.'],
+      ['Supabase', 'Postgres, auth, edge functions and scheduled jobs for every business app.'],
+      ['PostgreSQL', 'The data model is the product. Access rules live in the database.'],
+    ],
+  },
+  {
+    title: 'Languages and frameworks',
+    items: [
+      ['JavaScript and Node.js', 'Most of my application code.'],
+      ['React', 'Admin tools and app interfaces.'],
+      ['Astro', 'Content sites like this one: static HTML and almost no JavaScript.'],
+    ],
+  },
+  {
+    title: 'Hardware and integrations',
+    items: [
+      ['Raspberry Pi', 'Greenhouse monitoring and the barn feed tracker.'],
+      ['Twilio', 'SMS and voice calls for alerts that need a human.'],
+      ['Transactional email', 'Receipts, invoices and the AI sales agent persona.'],
+    ],
+  },
+];
+---
+
+<Base
+  title="Uses"
+  description="The tools, platforms and hardware Connor Gosell uses to build and run software: Netlify, Supabase, PostgreSQL, JavaScript, React, Astro, Raspberry Pi and Twilio."
+  path="/uses/"
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Uses', path: '/uses/' }]}
+>
+  <h1>Uses</h1>
+  <p class="lede">The stack behind my projects and why I keep coming back to it.</p>
+  <Todo items={['Add your editor, terminal, laptop, AI tools and anything else you’d like to list.']} />
+  {
+    sections.map((s) => (
+      <section>
+        <h2>{s.title}</h2>
+        <dl>
+          {s.items.map(([name, why]) => (
+            <div class="faq-item">
+              <dt>{name}</dt>
+              <dd>{why}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))
+  }
+</Base>

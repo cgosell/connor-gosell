@@ -1,0 +1,130 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import PostList from '../../components/PostList.astro';
+import Todo from '../../components/Todo.astro';
+import { getProjects, getPosts, projectPath, type Project } from '../../lib/content';
+import { ORGS, abs } from '../../data/site';
+import { PERSON_ID, orgId } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const path = projectPath(project.id);
+
+const all = await getProjects();
+const related = d.related
+  .map((id) => all.find((p) => p.id === id))
+  .filter((p): p is Project => Boolean(p));
+const posts = (await getPosts()).filter((p) => p.data.projects.includes(project.id));
+const org = d.org ? ORGS[d.org] : undefined;
+
+const node: Record<string, unknown> = {
+  '@type': d.schemaType,
+  '@id': abs(path) + '#project',
+  name: d.title,
+  description: d.summary,
+  url: d.url ?? abs(path),
+  creator: { '@id': PERSON_ID },
+  author: { '@id': PERSON_ID },
+  mainEntityOfPage: abs(path),
+  keywords: d.stack.join(', '),
+};
+if (d.started) node.dateCreated = d.started;
+if (d.schemaType === 'SoftwareApplication') {
+  node.applicationCategory = d.applicationCategory ?? 'BusinessApplication';
+  node.operatingSystem = 'Web';
+}
+if (org) node.sourceOrganization = { '@id': orgId(org.id) };
+if (d.url) node.sameAs = d.url;
+---
+
+<Base
+  title={d.title}
+  description={d.summary}
+  path={path}
+  ogType="article"
+  schema={[node]}
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Projects', path: '/projects/' },
+    { name: d.title, path },
+  ]}
+>
+  <article class="prose">
+    <p class="kicker">{d.kicker}</p>
+    <h1>{d.title}</h1>
+    <p class="lede">{d.summary}</p>
+
+    <dl class="facts">
+      <div><dt>Role</dt><dd>{d.role}</dd></div>
+      <div><dt>Status</dt><dd>{d.status}</dd></div>
+      {d.started && <div><dt>Started</dt><dd>{d.started}</dd></div>}
+      {org && <div><dt>For</dt><dd>{org.url ? <a href={org.url}>{org.name}</a> : org.name}</dd></div>}
+      {d.url && <div><dt>Live</dt><dd><a href={d.url}>{d.url.replace(/^https?:\/\//, '')}</a></dd></div>}
+    </dl>
+
+    <Todo items={d.todo} />
+
+    {d.cover && <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[480, 800, 1200]} sizes="(max-width: 1040px) 100vw, 1000px" />}
+
+    <Content />
+
+    {
+      d.results.length > 0 && (
+        <>
+          <h2>Results</h2>
+          <ul>{d.results.map((r) => <li>{r}</li>)}</ul>
+        </>
+      )
+    }
+
+    {
+      d.next.length > 0 && (
+        <>
+          <h2>What I'd do next</h2>
+          <ul>{d.next.map((r) => <li>{r}</li>)}</ul>
+        </>
+      )
+    }
+
+    {
+      d.stack.length > 0 && (
+        <>
+          <h2>Stack</h2>
+          <ul class="tags">{d.stack.map((s) => <li>{s}</li>)}</ul>
+        </>
+      )
+    }
+  </article>
+
+  {
+    posts.length > 0 && (
+      <section>
+        <h2>Writing about this project</h2>
+        <PostList posts={posts} />
+      </section>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section>
+        <h2>Related projects</h2>
+        <div class="grid">{related.map((p) => <ProjectCard project={p} />)}</div>
+      </section>
+    )
+  }
+
+  <p><a href="/projects/">← All projects</a> · <a href="/about/">About Connor</a></p>
+</Base>

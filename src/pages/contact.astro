@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { PROFILES } from '../data/site';
+---
+
+<Base
+  title="Contact"
+  description="Contact Connor Gosell through GitHub or LinkedIn."
+  path="/contact/"
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact/' }]}
+>
+  <h1>Contact</h1>
+  <p class="lede">The best way to reach me is on LinkedIn. My code is on GitHub.</p>
+  <ul>
+    <li><a href={PROFILES.linkedin} rel="me">LinkedIn</a></li>
+    <li><a href={PROFILES.github} rel="me">GitHub (@cgosell)</a></li>
+  </ul>
+  <p class="muted">
+    For Gosell Gardens or All Round Contracting customer questions, please use the contact details on
+    <a href="https://gosellgardens.com">gosellgardens.com</a> or
+    <a href="https://allroundcontractingllc.com">allroundcontractingllc.com</a>.
+  </p>
+</Base>

@@ -1,0 +1,74 @@
+---
+title: AI sales agent
+kicker: AI · Lead intake
+summary: Connor Gosell built an AI sales agent for Gosell Gardens that answers inbound email and Facebook Messenger leads in his tone, collects what's needed to quote a job, escalates real questions to him, and reuses his answers in future conversations.
+status: In progress
+started: '2026'
+role: Sole designer and engineer
+org: gosellGardens
+order: 4
+schemaType: SoftwareApplication
+applicationCategory: BusinessApplication
+stack: [Supabase Postgres, Supabase Edge Functions, LLM API, Facebook Messenger Platform, Transactional email]
+results:
+  - Leads get a prompt, consistent first reply instead of waiting for a free moment.
+  - Conversations reach a human only when they need one, with the details already collected.
+next:
+  - Measure response time and lead-to-appointment rate before and after.
+  - Add a review queue so I can correct replies after the fact, not only answer escalations.
+related: [gosell-gardens-platform, greenhouse-monitoring]
+todo:
+  - Add which LLM provider you use, if you want it named.
+  - Add a redacted example conversation (no real customer names, addresses or photos).
+  - Add any results once it has handled real leads.
+  - Check the "Key decisions" section matches how you actually built it.
+---
+import Diagram from '../../components/Diagram.astro';
+
+## The problem
+
+Most leads for planting and landscaping work arrive as a Facebook message or an email at a bad time: on a job, in the greenhouse, or after dark. The first questions are nearly always the same, and a quote can't be scheduled until the same handful of details (photos, address, what they want) are in hand. Slow replies lose jobs, and copying pricing into messages by hand is tedious.
+
+## My role
+
+I designed and built it end to end: the conversation flow, prompts, data model, escalation path and the Messenger and email integrations.
+
+## Architecture
+
+<Diagram
+  caption="AI sales agent: messages from email and Messenger go through one conversation service; escalations come to me and my answers are stored for reuse."
+  columns={[
+    { title: 'Channels', nodes: [
+      { id: 'email', label: 'Email alias', sub: 'sales persona' },
+      { id: 'fb', label: 'Messenger', sub: 'page inbox' },
+    ]},
+    { title: 'Supabase', nodes: [
+      { id: 'agent', label: 'Agent function', sub: 'edge function' },
+      { id: 'kb', label: 'Knowledge', sub: 'pricing, past answers' },
+      { id: 'convos', label: 'Conversations', sub: 'lead checklist' },
+    ]},
+    { title: 'Outcomes', nodes: [
+      { id: 'llm', label: 'LLM', sub: 'drafts reply' },
+      { id: 'me', label: 'Escalation to me', sub: 'question or ready lead' },
+    ]},
+  ]}
+  edges={[
+    { from: 'email', to: 'agent' },
+    { from: 'fb', to: 'agent' },
+    { from: 'agent', to: 'kb' },
+    { from: 'agent', to: 'convos' },
+    { from: 'agent', to: 'llm' },
+    { from: 'agent', to: 'me', label: 'escalate' },
+    { from: 'me', to: 'kb', label: 'my answer' },
+  ]}
+/>
+
+## Key decisions and trade-offs
+
+**A checklist decides when a lead is ready, not the model.** There is a fixed list of things required before a request counts as ready to schedule. The model gathers them conversationally, but the definition of "ready" is data, not a judgment call by the model.
+
+**Prices come from a list, never from the model.** Quotes use the farm's set pricing. The model can explain prices; it can't invent them.
+
+**Escalate rather than guess.** When the agent doesn't know, it asks me instead of improvising. My answer goes back to the customer and into the knowledge it draws on, so the same question doesn't come back to me twice.
+
+**One brain, two channels.** Email and Messenger feed the same conversation service, so tone, pricing and rules stay consistent wherever the lead starts.
