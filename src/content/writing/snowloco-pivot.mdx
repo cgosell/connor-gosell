@@ -1,0 +1,30 @@
+---
+title: From snowfall map to snow removal CRM
+description: Why I turned Snowloco from a crowdsourced snowfall map into a multi-tenant CRM for snow removal companies, and how storms became the core of the data model.
+pubDate: 2026-12-03
+draft: true
+tags: [SaaS, product, multi-tenant]
+projects: [snowloco]
+---
+
+{/* DRAFT for Connor to edit. */}
+
+The first version of Snowloco let people report how much snow fell at their house and see everyone else's totals on a map. It was a fun project. It also solved nobody's actual problem.
+
+## The problem I kept hitting
+
+I've done snow removal for more than a decade. On a storm night the questions are always the same: who's next on the route, what's done, what do we bill, and when is my driveway getting plowed? None of that is about how many inches fell.
+
+## Rebuilding around the storm
+
+The core idea of the new Snowloco is that **the storm is the unit of work**. Routes are reusable lists of stops. A storm is an event. Completed work belongs to a storm and a stop, and invoices come from completed work. Questions like "what did we do in last week's storm" become one query.
+
+## One codebase, many companies
+
+Every record belongs to an organization, and isolation is enforced in the data layer, not just in application code. {/* TODO: a sentence on how you implemented tenancy, at a level that reveals nothing sensitive. */}
+
+## Where it is now
+
+Snowloco is live. {/* TODO: honest status, what you're working on, what you'd like feedback on. */}
+
+See the [Snowloco case study](/projects/snowloco/) for the architecture.

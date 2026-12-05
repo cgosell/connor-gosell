@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects, projectPath } from '../../lib/content';
+import { abs } from '../../data/site';
+import { PERSON_ID } from '../../lib/schema';
+
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.featured);
+const rest = projects.filter((p) => !p.data.featured);
+
+const schema = [
+  {
+    '@type': 'CollectionPage',
+    url: abs('/projects/'),
+    name: 'Projects by Connor Gosell',
+    author: { '@id': PERSON_ID },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: projects.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: abs(projectPath(p.id)),
+        name: p.data.title,
+      })),
+    },
+  },
+];
+---
+
+<Base
+  title="Projects"
+  description="Case studies of software Connor Gosell has designed and built: greenhouse monitoring on Raspberry Pi, the Gosell Gardens platform, the Snowloco CRM, an AI sales agent and more."
+  path="/projects/"
+  schema={schema}
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Projects', path: '/projects/' }]}
+>
+  <h1>Projects</h1>
+  <p class="lede">
+    Software I've designed, built and still run. Most of it serves businesses I own, so I'm also the user and the one
+    on call when it breaks. Each case study covers the problem, my role, the architecture, the trade-offs and what I'd
+    do next.
+  </p>
+
+  <h2>Featured</h2>
+  <div class="grid">
+    {featured.map((p) => <ProjectCard project={p} />)}
+  </div>
+
+  <h2>More projects</h2>
+  <div class="grid">
+    {rest.map((p) => <ProjectCard project={p} />)}
+  </div>
+
+  <p class="muted">Earlier projects, like No Line Feast and Antler Card, are on the <a href="/about/#timeline">about page</a>.</p>
+</Base>

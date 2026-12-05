@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { STATIC_PAGES } from '../data/pages';
+import { getProjects, getPosts, projectPath, postPath } from '../lib/content';
+
+const projects = await getProjects();
+const posts = (await getPosts()).filter((p) => !p.data.draft);
+const pages = STATIC_PAGES.filter((p) => p.llms);
+---
+
+<Base
+  title="Site map"
+  description="Every page on connorgosell.com: about, experience, project case studies, writing, community and more."
+  path="/sitemap/"
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Site map', path: '/sitemap/' }]}
+>
+  <h1>Site map</h1>
+  <p class="lede">Every page on this site. Machine-readable versions: <a href="/sitemap-index.xml">sitemap.xml</a>, <a href="/rss.xml">RSS</a> and <a href="/llms.txt">llms.txt</a>.</p>
+
+  <h2>Pages</h2>
+  <ul>
+    {pages.map((p) => <li><a href={p.path}>{p.title}</a> <span class="muted">· {p.llms}</span></li>)}
+    <li><a href="/resume.pdf">Resume (PDF)</a></li>
+  </ul>
+
+  <h2>Projects</h2>
+  <ul>
+    {projects.map((p) => <li><a href={projectPath(p.id)}>{p.data.title}</a> <span class="muted">· {p.data.kicker}</span></li>)}
+  </ul>
+
+  {
+    posts.length > 0 && (
+      <>
+        <h2>Writing</h2>
+        <ul>
+          {posts.map((p) => (
+            <li>
+              <a href={postPath(p.id)}>{p.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</Base>

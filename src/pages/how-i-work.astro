@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Todo from '../components/Todo.astro';
+
+const principles = [
+  {
+    t: 'Build for the person on call',
+    b: 'Most of what I build, I also run. That changes priorities: alerts that reach a human, settings editable without a deploy, and failure modes I have thought about before 2 a.m.',
+    link: ['/projects/greenhouse-monitoring/', 'Greenhouse monitoring'],
+  },
+  {
+    t: 'Put the rules in data',
+    b: 'Thresholds, prices, checklists and tenants belong in the database, not in constants. It keeps code small and lets the business change without me.',
+    link: ['/projects/ai-sales-agent/', 'AI sales agent'],
+  },
+  {
+    t: 'Boring infrastructure, interesting problems',
+    b: 'Managed Postgres, serverless functions and static hosting mean less to patch and more time on the problem the business actually has.',
+    link: ['/projects/gosell-gardens-platform/', 'Gosell Gardens platform'],
+  },
+  {
+    t: 'Solve the problem people will pay for',
+    b: 'Snowloco started as a snowfall map and became a CRM when I admitted the map was fun but not useful. I would rather change direction than polish the wrong thing.',
+    link: ['/projects/snowloco/', 'Snowloco'],
+  },
+  {
+    t: 'Changes go through review',
+    b: 'Even on my own projects, changes go in as pull requests with a preview deploy, and anything touching production data has a migration I can read first.',
+    link: null,
+  },
+];
+---
+
+<Base
+  title="How I work"
+  description="How Connor Gosell approaches building software: designing for the person on call, keeping rules in data, choosing boring infrastructure, and changing direction when the problem calls for it."
+  path="/how-i-work/"
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'How I work', path: '/how-i-work/' }]}
+>
+  <h1>How I work</h1>
+  <p class="lede">A few principles that show up in everything I build, with the project where each one came from.</p>
+  <Todo items={['This page is a first draft based on your projects. Rewrite it so every line is something you believe and would say in an interview.']} />
+  {
+    principles.map((p) => (
+      <section>
+        <h2>{p.t}</h2>
+        <p>{p.b}</p>
+        {p.link && (
+          <p class="small">
+            Example: <a href={p.link[0]}>{p.link[1]}</a>
+          </p>
+        )}
+      </section>
+    ))
+  }
+</Base>

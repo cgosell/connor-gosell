@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { NOW } from '../data/now';
+import { formatDate } from '../lib/content';
+---
+
+<Base
+  title="Now"
+  description="What Connor Gosell is focused on right now: Snowloco, the Gosell Gardens greenhouse monitor, an AI sales agent, and his work at Best Buy."
+  path="/now/"
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Now', path: '/now/' }]}
+>
+  <h1>What I'm doing now</h1>
+  <p class="muted">
+    Updated <time datetime={NOW.updated}>{formatDate(new Date(NOW.updated))}</time>. This is a
+    <a href="https://nownownow.com/about">/now page</a>.
+  </p>
+
+  <h2>Building</h2>
+  <ul>
+    {NOW.focus.map((f) => <li set:html={f} />)}
+  </ul>
+
+  <h2>Also</h2>
+  <ul>
+    {NOW.alsoTrue.map((f) => <li>{f}</li>)}
+  </ul>
+</Base>

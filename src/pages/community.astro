@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Todo from '../components/Todo.astro';
+import { ORGS } from '../data/site';
+---
+
+<Base
+  title="Community"
+  description="Connor Gosell is vice chair of the Inver Grove Heights Planning Commission in Minnesota and a soccer coach, formerly goalkeeping coach for Mundelein Soccer Club in Illinois (2015–2020)."
+  path="/community/"
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Community', path: '/community/' }]}
+>
+  <h1>Community</h1>
+  <p class="lede">
+    Outside of work and the businesses, I serve as vice chair of the Inver Grove Heights Planning Commission, and I've
+    coached soccer since 2015.
+  </p>
+
+  <Todo items={['The reflections on planning and coaching are a draft. Keep, rewrite or cut them so they sound like you.']} />
+
+  <h2>Inver Grove Heights Planning Commission</h2>
+  <p>
+    The City Council appointed me to the <a href={ORGS.planningCommission.url}>Planning Commission</a> in 2025 for a
+    three-year term, and I now serve as vice chair. The commission reviews land use applications and makes recommendations
+    to the City Council.
+  </p>
+  <p>
+    It is a useful counterweight to engineering. A planning decision has to work for people who disagree with each other,
+    it lasts for decades, and the requirements are written in code of a different kind: the city's zoning ordinance.
+  </p>
+
+  <h2>Coaching</h2>
+  <p>
+    From 2015 to 2020 I was a goalkeeping coach for Mundelein Soccer Club in Illinois, and I still coach soccer today.
+    Goalkeeping is a position where one mistake is very visible and the job is to stay calm, communicate and organize the
+    people in front of you. That has been good practice for incident response.
+  </p>
+
+  <p><a href="/about/">More about Connor</a></p>
+</Base>

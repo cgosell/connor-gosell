@@ -1,3 +1,30 @@
-# https://www.robotstxt.org/robotstxt.html
+# connorgosell.com: everything here is public and meant to be found.
+# Default: all crawlers may crawl everything.
 User-agent: *
-Disallow:
+Allow: /
+
+# --- AI crawlers, listed explicitly so the policy is clear. Change Allow to Disallow to opt out. ---
+
+# Search / answer indexes: needed to be cited in AI search answers.
+User-agent: OAI-SearchBot       # OpenAI: ChatGPT search index (not used for training)
+User-agent: Claude-SearchBot    # Anthropic: Claude search index
+User-agent: PerplexityBot       # Perplexity: answer engine index
+User-agent: DuckAssistBot       # DuckDuckGo: AI-assisted answers
+Allow: /
+
+# User-triggered fetches: when someone asks an assistant about a page.
+User-agent: ChatGPT-User        # OpenAI
+User-agent: Claude-User         # Anthropic
+User-agent: Perplexity-User     # Perplexity
+Allow: /
+
+# Model training. Allowed so future models know who Connor Gosell is.
+User-agent: GPTBot              # OpenAI training
+User-agent: ClaudeBot           # Anthropic training
+User-agent: Google-Extended     # Gemini training/grounding token (does not affect Google Search)
+User-agent: Applebot-Extended   # Apple Intelligence training token
+User-agent: CCBot               # Common Crawl open dataset, used by many models
+User-agent: meta-externalagent  # Meta AI training
+Allow: /
+
+Sitemap: https://connorgosell.com/sitemap-index.xml

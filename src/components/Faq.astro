@@ -1,0 +1,22 @@
+---
+/** Renders a visible FAQ. Pair with faqNode() in the page's schema prop. */
+interface Props {
+  faqs: { q: string; a: string }[];
+  heading?: string;
+}
+const { faqs, heading = 'FAQ' } = Astro.props;
+---
+
+<section class="faq" aria-labelledby="faq-heading">
+  <h2 id="faq-heading">{heading}</h2>
+  <dl>
+    {
+      faqs.map((f) => (
+        <div class="faq-item">
+          <dt>{f.q}</dt>
+          <dd>{f.a}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

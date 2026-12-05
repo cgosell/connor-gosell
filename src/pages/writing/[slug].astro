@@ -1,0 +1,77 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getPosts, getProjects, postPath, ogPath, formatDate, type Post, type Project } from '../../lib/content';
+import { abs } from '../../data/site';
+import { PERSON_ID, WEBSITE_ID } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const path = postPath(post.id);
+const projects = await getProjects();
+const linked = d.projects.map((id) => projects.find((p) => p.id === id)).filter((p): p is Project => Boolean(p));
+
+const schema = [
+  {
+    '@type': 'BlogPosting',
+    '@id': abs(path) + '#post',
+    headline: d.title,
+    description: d.description,
+    datePublished: d.pubDate.toISOString(),
+    dateModified: (d.updatedDate ?? d.pubDate).toISOString(),
+    author: { '@id': PERSON_ID },
+    publisher: { '@id': PERSON_ID },
+    isPartOf: { '@id': WEBSITE_ID },
+    mainEntityOfPage: abs(path),
+    image: abs(ogPath(path)),
+    keywords: d.tags.join(', '),
+    about: linked.map((p) => ({ '@id': abs(`/projects/${p.id}/`) + '#project' })),
+  },
+];
+---
+
+<Base
+  title={d.title}
+  description={d.description}
+  path={path}
+  ogType="article"
+  publishedTime={d.pubDate}
+  modifiedTime={d.updatedDate}
+  schema={schema}
+  noindex={d.draft}
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Writing', path: '/writing/' },
+    { name: d.title, path },
+  ]}
+>
+  <article class="prose">
+    <p class="kicker">
+      <time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>
+      {d.draft && <span class="badge">Draft · preview only</span>}
+    </p>
+    <h1>{d.title}</h1>
+    <p class="lede">{d.description}</p>
+    <Content />
+    <p class="muted small">Written by me, <a href="/about/">Connor Gosell</a>.</p>
+  </article>
+
+  {
+    linked.length > 0 && (
+      <section>
+        <h2>Projects in this post</h2>
+        <div class="grid">{linked.map((p) => <ProjectCard project={p} />)}</div>
+      </section>
+    )
+  }
+</Base>

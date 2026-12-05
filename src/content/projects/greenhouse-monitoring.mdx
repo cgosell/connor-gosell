@@ -1,0 +1,87 @@
+---
+title: Greenhouse monitoring and control
+kicker: IoT · Gosell Gardens
+summary: "I built a Raspberry Pi system for our greenhouse that logs temperature and humidity every minute, runs the heater and exhaust fan, and keeps texting and calling people, in order, until someone responds when something goes wrong."
+description: Connor Gosell built a Raspberry Pi system that logs greenhouse temperature and humidity every minute, controls the heater and exhaust fan, and escalates through text messages and phone calls until someone responds when conditions go wrong.
+status: In progress
+started: '2026'
+role: Sole designer and engineer (hardware, backend, admin UI)
+org: gosellGardens
+featured: true
+order: 1
+schemaType: SoftwareApplication
+applicationCategory: IoT monitoring
+stack: [Raspberry Pi 4, Supabase Postgres, Supabase Edge Functions, Supabase Cron, Twilio SMS and Voice, Netlify, Relay control]
+results:
+  - Per-minute temperature and humidity history for the greenhouse, visible on an admin page in the Gosell Gardens site.
+  - Alerting that keeps escalating, contact by contact, until a person acknowledges it, including when the greenhouse loses power or internet.
+  - Every threshold, contact and cooldown is editable from the admin panel; no code change needed in the middle of a cold night.
+next:
+  - Add a second sensor per zone so one bad reading cannot trigger or suppress an alert on its own.
+  - Add a second site to prove out the multi-site model with real hardware.
+  - Publish a sanitized version of the Pi agent as open source.
+related: [gosell-gardens-platform, barn-feed-tracker]
+todo:
+  - Add a photo of the Pi enclosure or the greenhouse, and a screenshot of the admin dashboard (no contact names or numbers visible).
+  - Add real numbers once it has run a season, e.g. readings logged, alerts sent, nights it caught a problem.
+  - Check the "Key decisions" section matches how you actually built it (especially whether heater/fan rules run on the Pi or in Supabase).
+  - Confirm status. It is listed as "In progress" because the admin frontend was still in preview at last check.
+---
+import Diagram from '../../components/Diagram.astro';
+
+## The problem
+
+The Gosell Gardens greenhouse holds the farm's plant inventory through Minnesota spring nights. A gas heater failing, a breaker tripping or the power going out at 2 a.m. can wipe out weeks of work before anyone wakes up. A thermometer with an alarm in the greenhouse doesn't help if nobody is standing next to it.
+
+I wanted three things: a record of conditions over time, automatic control of the heater and exhaust fan, and an alert that reaches a human being, not just a notification that gets swiped away.
+
+## My role
+
+I designed and built the whole thing: choosing and wiring the hardware, the Pi software, the database schema, the alerting logic, and the admin page inside the existing Gosell Gardens site.
+
+## Architecture
+
+<Diagram
+  caption="Greenhouse monitoring: the Pi reports readings and drives relays; Supabase stores data, evaluates rules on a schedule and runs escalation through Twilio."
+  columns={[
+    { title: 'Greenhouse', nodes: [
+      { id: 'sensor', label: 'Temp / humidity', sub: 'sensor' },
+      { id: 'pi', label: 'Raspberry Pi 4', sub: 'agent, every minute' },
+      { id: 'relays', label: 'Heater + fan relays', sub: 'low voltage / 120V' },
+    ]},
+    { title: 'Supabase', nodes: [
+      { id: 'ingest', label: 'Ingest function', sub: 'edge function' },
+      { id: 'db', label: 'Postgres', sub: 'readings, rules, contacts' },
+      { id: 'cron', label: 'Cron checks', sub: 'thresholds, heartbeat' },
+    ]},
+    { title: 'People', nodes: [
+      { id: 'twilio', label: 'Twilio', sub: 'SMS + voice' },
+      { id: 'phone', label: 'On-call contacts', sub: 'in order' },
+      { id: 'admin', label: 'Admin dashboard', sub: 'Netlify site' },
+    ]},
+  ]}
+  edges={[
+    { from: 'sensor', to: 'pi' },
+    { from: 'pi', to: 'relays' },
+    { from: 'pi', to: 'ingest', label: 'readings' },
+    { from: 'ingest', to: 'db' },
+    { from: 'cron', to: 'db' },
+    { from: 'cron', to: 'twilio', label: 'escalate' },
+    { from: 'twilio', to: 'phone' },
+    { from: 'admin', to: 'db', label: 'settings' },
+  ]}
+/>
+
+The Pi reads the sensor every minute, applies local heater and fan rules so the greenhouse is protected even if the internet drops, and posts readings to a Supabase edge function. Scheduled jobs in Supabase compare recent readings against configurable thresholds and also watch for *missing* readings, which is how a power or network outage shows up.
+
+## Key decisions and trade-offs
+
+**Local control, cloud alerting.** The heater and fan logic runs on the Pi, so a lost connection never turns the heat off. Alerting runs in the cloud, so a dead Pi or a power cut is still noticed: silence is treated as an alarm.
+
+**Escalation is a sequence, not a broadcast.** Each contact gets a text, then a call, then a call again before moving to the next person; a failed text or call skips straight to the next step. Cooldowns are configurable. Messaging everyone at once spreads responsibility so thin that nobody acts; a sequence makes it clear whose turn it is.
+
+**Humidity is manual on purpose.** Dehumidify cycles only run when someone presses a button in the admin panel or replies to the humidity text. Running the fan in cold weather costs heat, so a person makes that call. There is also an off-season master switch.
+
+**Off-the-shelf power switching.** The exhaust fan runs through an enclosed IoT power relay rather than a hand-wired relay board on a 120V circuit. It cost a little more and is much safer.
+
+**Built for more than one greenhouse.** Sites, devices, thresholds and contacts are all rows in the database, not constants in code, so adding a second monitor is configuration.

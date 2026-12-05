@@ -1,0 +1,158 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import Todo from '../components/Todo.astro';
+import avatar from '../assets/cartoonface.png';
+import { SITE, abs } from '../data/site';
+import { PERSON_ID, faqNode } from '../lib/schema';
+
+const faqs = [
+  {
+    q: 'Who is Connor Gosell?',
+    a: "I'm a software engineer in Inver Grove Heights, Minnesota. I work as a Digital Engineer 2 at Best Buy, own Gosell Gardens and All Round Contracting LLC, build Snowloco, and serve as vice chair of the Inver Grove Heights Planning Commission.",
+  },
+  {
+    q: 'What do you work on?',
+    a: 'Production software for real operations: e-commerce, ordering and CRM systems, inventory, invoicing, IoT monitoring with Raspberry Pi, and multi-tenant SaaS. Most of it runs on Netlify and Supabase.',
+  },
+  {
+    q: 'What businesses do you own?',
+    a: 'Gosell Gardens, our family farm in Inver Grove Heights, Minnesota (founded 2024), and All Round Contracting LLC, a snow removal and landscaping company (founded 2021). I also founded Snowloco, a CRM for snow removal businesses.',
+  },
+  {
+    q: 'Where did you go to school?',
+    a: 'I earned a Bachelor of Science from Illinois State University.',
+  },
+  {
+    q: 'How can I reach you?',
+    a: 'LinkedIn is best, and my code is on GitHub (github.com/cgosell). Links are on the contact page.',
+  },
+];
+
+const timeline = [
+  { when: 'Age 5', what: 'Coloring pictures of antique cars at car shows and selling them to the cars’ owners. My first business.' },
+  { when: '2015–2020', what: 'Goalkeeping coach for Mundelein Soccer Club in Illinois.' },
+  { when: '2016', what: 'Started at Best Buy in stores: customer service and home theater sales.' },
+  { when: '2018–2020', what: 'Inventory Integrity Manager at Best Buy.' },
+  { when: '2019', what: 'Corporate internship at Best Buy.' },
+  { when: '2021', what: 'Software engineer at Best Buy Corporate, now Digital Engineer 2.' },
+  { when: '2021', what: 'Formalized years of snow removal work as All Round Contracting LLC and built its ordering and CRM system.' },
+  { when: '2021', what: 'Started growing plants seriously as Connors Plants, a backyard nursery.' },
+  { when: '2024', what: 'Connors Plants became Gosell Gardens, a family farm with three employees, running on software I built.' },
+  { when: '2025', what: 'Appointed by the City Council to the Inver Grove Heights Planning Commission; now vice chair.' },
+  { when: 'Now', what: 'Building Snowloco, a greenhouse monitor and an AI sales agent, and still coaching soccer.' },
+];
+
+const schema = [
+  {
+    '@type': 'ProfilePage',
+    '@id': abs('/about/') + '#profile',
+    url: abs('/about/'),
+    name: `About ${SITE.name}`,
+    mainEntity: { '@id': PERSON_ID },
+    dateModified: '2026-12-05',
+  },
+  faqNode(faqs),
+];
+---
+
+<Base
+  title="About"
+  description="Connor Gosell is a software engineer in Minnesota, a Digital Engineer 2 at Best Buy, owner of Gosell Gardens and All Round Contracting, founder of Snowloco and vice chair of the Inver Grove Heights Planning Commission."
+  path="/about/"
+  ogType="profile"
+  schema={schema}
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }]}
+>
+  <section class="intro">
+    <div>
+      <h1>About me</h1>
+      <p class="lede">
+        I'm <strong>Connor Gosell</strong>, a software engineer in Inver Grove Heights, Minnesota. I'm a Digital Engineer 2
+        at Best Buy, I own Gosell Gardens and All Round Contracting LLC, I'm building Snowloco, and I'm vice chair of the
+        Inver Grove Heights Planning Commission.
+      </p>
+    </div>
+    <Image src={avatar} alt="Cartoon portrait of Connor Gosell" width={200} height={212} />
+  </section>
+
+  <h2>The short version</h2>
+  <p>
+    I like building things that people actually use, and I've never been good at doing just one thing. It started young:
+    at five I was coloring pictures of antique cars at car shows and selling them to the owners. These days the things I
+    build are software, and a lot of it runs businesses I own, so I'm the engineer, the product owner and the person who
+    gets the phone call when it breaks.
+  </p>
+
+  <h2 id="work">Work</h2>
+  <p>
+    I've been at Best Buy since 2016. I started in stores in customer service and home theater sales, became an
+    Inventory Integrity Manager, did a corporate internship in 2019, and moved into software engineering at Best Buy
+    Corporate in 2021. Today I'm a Digital Engineer 2. The full history is on the <a href="/experience/">experience page</a>.
+  </p>
+  <p>
+    I earned a Bachelor of Science from Illinois State University. I also take on tech consulting work for small businesses.
+  </p>
+
+  <h2 id="businesses">Businesses</h2>
+  <p>
+    <strong><a href="https://allroundcontractingllc.com">All Round Contracting LLC</a></strong> is my snow removal and
+    landscaping company in Inver Grove Heights. I did snow removal for more than ten years before forming the LLC in 2021,
+    and I built the in-house ordering and CRM system it runs on.
+  </p>
+  <p>
+    <strong><a href="https://gosellgardens.com">Gosell Gardens</a></strong> is our family farm. It began in 2021 as Connors
+    Plants, a backyard nursery, and became Gosell Gardens in 2024. It has three employees and sells annuals, perennials,
+    trees, shrubs, produce and eggs. I built all of its technology:
+    <a href="/projects/gosell-gardens-platform/">the store and back office</a>,
+    <a href="/projects/greenhouse-monitoring/">greenhouse monitoring</a>, a
+    <a href="/projects/barn-feed-tracker/">barn feed tracker</a> and an
+    <a href="/projects/ai-sales-agent/">AI sales agent</a>.
+  </p>
+  <p>
+    <strong><a href="/projects/snowloco/">Snowloco</a></strong> is a CRM for snow removal companies that grew out of
+    running one myself.
+  </p>
+
+  <h2 id="community">Community</h2>
+  <p>
+    I'm vice chair of the Inver Grove Heights Planning Commission, which reviews land use applications and makes
+    recommendations to the City Council. I coached goalkeepers for Mundelein Soccer Club in Illinois from 2015 to 2020 and
+    still coach soccer. More on the <a href="/community/">community page</a>.
+  </p>
+
+  <h2 id="farming">Farming, and the rest</h2>
+  <p>
+    Growing things and building software turn out to have a lot in common: long feedback loops, weather you can't control,
+    and a strong incentive to automate the 2 a.m. checks. When I'm not working you'll find me watching hockey, in the
+    garden, at a local brewery, or outdoors.
+  </p>
+
+  <h2 id="timeline">Timeline</h2>
+  <ol class="timeline">
+    {
+      timeline.map((t) => (
+        <li>
+          <span class="when">{t.when}</span>
+          {t.what}
+        </li>
+      ))
+    }
+  </ol>
+
+  <h3>Earlier projects</h3>
+  <ul>
+    <li><strong>No Line Feast</strong>: a phone ordering system for restaurants.</li>
+    <li><strong>Antler Card</strong>: a digital timecard system for small businesses.</li>
+    <li><strong>Connors Plants</strong>: the backyard nursery that became Gosell Gardens.</li>
+  </ul>
+  <Todo
+    items={[
+      'Add years for No Line Feast and Antler Card, and say whether Else If Software Development (on the old site) should be mentioned.',
+      'Read the whole page and rewrite anything that doesn’t sound like you.',
+    ]}
+  />
+
+  <Faq faqs={faqs} />
+</Base>

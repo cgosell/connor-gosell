@@ -1,0 +1,208 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Connor Gosell",
+    "label": "Software Engineer",
+    "url": "https://connorgosell.com",
+    "summary": "Software engineer at Best Buy since 2021. I also design, build and run the production software behind my own businesses: ordering, CRM, e-commerce, inventory, payments and IoT monitoring, from the database to the hardware. I care about systems that keep working when nobody is watching them.",
+    "location": {
+      "city": "Inver Grove Heights",
+      "region": "MN",
+      "countryCode": "US"
+    },
+    "profiles": [
+      {
+        "network": "GitHub",
+        "username": "cgosell",
+        "url": "https://github.com/cgosell"
+      },
+      {
+        "network": "LinkedIn",
+        "username": "connor-g-669b1b131",
+        "url": "https://www.linkedin.com/in/connor-g-669b1b131"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Best Buy",
+      "position": "Digital Engineer 2 (Software Engineer)",
+      "url": "https://www.bestbuy.com",
+      "location": "Richfield, MN",
+      "startDate": "2021",
+      "summary": "Software engineering at Best Buy Corporate.",
+      "highlights": []
+    },
+    {
+      "name": "Best Buy",
+      "position": "Inventory Integrity Manager",
+      "url": "https://www.bestbuy.com",
+      "startDate": "2018",
+      "endDate": "2020",
+      "highlights": []
+    },
+    {
+      "name": "Best Buy",
+      "position": "Corporate Intern",
+      "url": "https://www.bestbuy.com",
+      "startDate": "2019",
+      "endDate": "2019",
+      "highlights": []
+    },
+    {
+      "name": "Best Buy",
+      "position": "Customer Service and Home Theater Sales",
+      "url": "https://www.bestbuy.com",
+      "startDate": "2016",
+      "endDate": "2018",
+      "highlights": []
+    },
+    {
+      "name": "All Round Contracting LLC",
+      "position": "Owner",
+      "url": "https://allroundcontractingllc.com",
+      "location": "Inver Grove Heights, MN",
+      "startDate": "2021",
+      "summary": "Snow removal and landscaping company with 1–5 employees, formalized after more than a decade of snow removal work.",
+      "highlights": [
+        "Built the company's in-house ordering and CRM system."
+      ]
+    },
+    {
+      "name": "Gosell Gardens",
+      "position": "Owner",
+      "url": "https://gosellgardens.com",
+      "location": "Inver Grove Heights, MN",
+      "startDate": "2024",
+      "summary": "Family farm with 3 employees selling plants, produce and eggs. Growing since 2021.",
+      "highlights": [
+        "Built all of the farm's software on Netlify and Supabase: online store and orders, inventory, invoicing and payments, egg sales, job applications and admin tools.",
+        "Built a Raspberry Pi greenhouse monitoring and control system with per-minute logging and escalating SMS and phone alerts.",
+        "Built an AI sales agent that handles inbound email and Facebook Messenger leads and escalates to a human."
+      ]
+    },
+    {
+      "name": "Snowloco",
+      "position": "Founder and Engineer",
+      "url": "https://snowloco.com",
+      "summary": "Multi-tenant CRM for snow removal businesses: organizations, routes, storm events and invoicing.",
+      "highlights": [
+        "Pivoted the product from a crowdsourced snowfall map to a CRM for snow removal businesses."
+      ]
+    },
+    {
+      "name": "Independent",
+      "position": "Technology Consultant",
+      "summary": "Web applications and SaaS for small businesses.",
+      "highlights": []
+    }
+  ],
+  "volunteer": [
+    {
+      "organization": "Inver Grove Heights Planning Commission",
+      "position": "Vice Chair",
+      "url": "https://www.ighmn.gov/1250/Planning-Commission",
+      "startDate": "2025",
+      "summary": "Appointed by the City Council to a three-year term. Reviews land use applications and makes recommendations to the City Council."
+    },
+    {
+      "organization": "Mundelein Soccer Club",
+      "position": "Goalkeeping Coach",
+      "startDate": "2015",
+      "endDate": "2020",
+      "summary": "Goalkeeping coach in Mundelein, Illinois. Still coaches soccer."
+    }
+  ],
+  "education": [
+    {
+      "institution": "Illinois State University",
+      "url": "https://illinoisstate.edu",
+      "studyType": "Bachelor of Science"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Languages and frameworks",
+      "keywords": [
+        "JavaScript",
+        "Node.js",
+        "React",
+        "SQL"
+      ]
+    },
+    {
+      "name": "Data and backend",
+      "keywords": [
+        "PostgreSQL",
+        "Supabase",
+        "Edge functions",
+        "Scheduled jobs (cron)",
+        "Multi-tenant data modeling"
+      ]
+    },
+    {
+      "name": "Platform",
+      "keywords": [
+        "Netlify",
+        "Serverless",
+        "Twilio",
+        "Transactional email"
+      ]
+    },
+    {
+      "name": "Hardware",
+      "keywords": [
+        "Raspberry Pi",
+        "Sensors",
+        "Relay control"
+      ]
+    },
+    {
+      "name": "Web",
+      "keywords": [
+        "Technical SEO",
+        "Structured data",
+        "Accessibility"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Greenhouse monitoring and control",
+      "url": "https://connorgosell.com/projects/greenhouse-monitoring/"
+    },
+    {
+      "name": "Gosell Gardens platform",
+      "url": "https://connorgosell.com/projects/gosell-gardens-platform/"
+    },
+    {
+      "name": "Snowloco",
+      "url": "https://connorgosell.com/projects/snowloco/"
+    },
+    {
+      "name": "AI sales agent",
+      "url": "https://connorgosell.com/projects/ai-sales-agent/"
+    },
+    {
+      "name": "Barn feed tracker",
+      "url": "https://connorgosell.com/projects/barn-feed-tracker/"
+    },
+    {
+      "name": "minnesotaarborvitae.com",
+      "url": "https://connorgosell.com/projects/minnesota-arborvitae/"
+    },
+    {
+      "name": "kirillkaprizov.com",
+      "url": "https://connorgosell.com/projects/kirill-kaprizov/"
+    }
+  ],
+  "meta": {
+    "lastModified": "2026-12-05",
+    "todo": [
+      "Best Buy: add 3–5 highlights for the Digital Engineer 2 role (from your resume).",
+      "Best Buy: confirm titles and end dates for the store and intern roles.",
+      "Snowloco and consulting: add start years.",
+      "Education: add graduation year if you want it shown."
+    ]
+  }
+}
