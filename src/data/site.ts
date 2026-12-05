@@ -120,6 +120,7 @@ export const FOOTER_NAV = [
   { href: '/how-i-work/', label: 'How I work' },
   { href: '/uses/', label: 'Uses' },
   { href: '/contact/', label: 'Contact' },
+  { href: '/sitemap/', label: 'Site map' },
   { href: '/rss.xml', label: 'RSS' },
   { href: '/llms.txt', label: 'llms.txt' },
 ];

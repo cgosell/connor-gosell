@@ -10,5 +10,6 @@ export const STATIC_PAGES = [
   { path: '/how-i-work/', title: 'How I work', kicker: 'Principles', llms: 'Engineering principles, each tied to a project' },
   { path: '/uses/', title: 'Uses', kicker: 'Tools and stack', llms: 'Tools, platforms and hardware' },
   { path: '/contact/', title: 'Contact', kicker: 'GitHub · LinkedIn', llms: 'How to reach Connor (GitHub, LinkedIn)' },
+  { path: '/sitemap/', title: 'Site map', kicker: 'All pages', llms: 'Human-readable list of every page' },
   { path: '/404/', title: 'Page not found', kicker: '404', llms: '' },
 ];
