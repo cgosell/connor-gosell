@@ -13,6 +13,6 @@ businesses run on: [Gosell Gardens](https://gosellgardens.com), a family farm, a
 
 **Usually working with:** JavaScript · Node.js · React · PostgreSQL · Supabase · Netlify · Raspberry Pi · Twilio
 
-Also: vice chair of the Inver Grove Heights Planning Commission, soccer coach, farmer.
+Also: vice chair of the Inver Grove Heights Planning Commission, former soccer coach, farmer. I like hockey, the outdoors and traveling.
 
 📝 More at **[connorgosell.com](https://connorgosell.com)** · [LinkedIn](https://www.linkedin.com/in/connor-g-669b1b131)
