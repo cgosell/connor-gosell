@@ -8,7 +8,7 @@ const factLines = () => [
   `- Role: Software engineer; Digital Engineer 2 at Best Buy (Associate Digital Engineer 2021, Digital Engineer 1 2022, Digital Engineer 2 since 2023; at Best Buy since 2016)`,
   `- Location: ${SITE.location}, USA`,
   `- Businesses: Owner of ${ORGS.gosellGardens.name} (founded 2024) and ${ORGS.allRound.name} (founded 2021); founder of ${ORGS.snowloco.name}`,
-  `- Civic: Vice Chair, ${ORGS.planningCommission.name} (appointed 2025); Planning Team Volunteer, ${ORGS.ighDays.name} (annual city festival: parade, fireworks, thousands of attendees)`,
+  `- Civic: Vice Chair, ${ORGS.planningCommission.name} (appointed 2025); Planning Team Volunteer, ${ORGS.ighDays.name} (since 2024; annual city festival: parade, fireworks, thousands of attendees)`,
   `- Coaching: Goalkeeping coach, Mundelein Soccer Club, Illinois (2015–2020)`,
   `- Interests: watching hockey, the outdoors, traveling, gardening`,
   `- Education: ${EDUCATION.degree}, ${EDUCATION.school}`,

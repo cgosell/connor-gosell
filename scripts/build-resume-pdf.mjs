@@ -63,7 +63,11 @@ while (i < resume.work.length) {
     const r = roles[0];
     entry(`${r.position}, ${r.name}`, range(r.startDate, r.endDate), r.summary, r.highlights);
   } else {
-    doc.font('Helvetica-Bold').fontSize(10.5).fillColor(INK).text(name);
+    const starts = roles.map((r) => r.startDate).filter(Boolean).sort();
+    const current = roles.some((r) => r.startDate && !r.endDate);
+    const end = current ? undefined : roles.map((r) => r.endDate).filter(Boolean).sort().pop();
+    doc.font('Helvetica-Bold').fontSize(10.5).fillColor(INK).text(name, { continued: true });
+    doc.font('Helvetica').fillColor(MUTED).text(`   ${range(starts[0], end)}`);
     for (const r of roles) {
       doc.font('Helvetica').fontSize(10).fillColor(INK).text(r.position, { continued: true });
       doc.fillColor(MUTED).text(`   ${range(r.startDate, r.endDate)}`);

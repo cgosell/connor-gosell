@@ -41,6 +41,7 @@ export function personNode() {
       {
         '@type': 'OrganizationRole',
         roleName: ORGS.ighDays.role,
+        startDate: '2024',
         memberOf: { '@id': orgId(ORGS.ighDays.id) },
       },
     ],

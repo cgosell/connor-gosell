@@ -30,6 +30,14 @@ for (const w of work) {
   if (last && last.name === w.name) last.roles.push(w);
   else groups.push({ name: w.name, url: w.url, roles: [w] });
 }
+// Overall span for an employer block: earliest start to latest end ("present" if any role is current).
+const span = (roles: Work[]) => {
+  const starts = roles.map((r) => r.startDate).filter(Boolean) as string[];
+  const start = starts.sort()[0];
+  const current = roles.some((r) => r.startDate && !r.endDate);
+  const end = current ? undefined : (roles.map((r) => r.endDate).filter(Boolean) as string[]).sort().pop();
+  return range(start, end);
+};
 
 const schema = [
   {
@@ -59,23 +67,50 @@ const schema = [
   {
     groups.map((g) => (
       <section class="resume-entry">
-        <h3>{g.url ? <a href={g.url}>{g.name}</a> : g.name}</h3>
-        {g.roles.map((r) => (
-          <div>
-            <p class="meta">
-              {r.position}
-              {range(r.startDate, r.endDate) && ` · ${range(r.startDate, r.endDate)}`}
-            </p>
-            {r.summary && <p>{r.summary}</p>}
-            {r.highlights.length > 0 && (
-              <ul>
-                {r.highlights.map((h) => (
-                  <li>{h}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
+        {g.roles.length > 1 ? (
+          <>
+            <h3 class="employer">
+              <span>{g.url ? <a href={g.url}>{g.name}</a> : g.name}</span>
+              <span class="years">{span(g.roles)}</span>
+            </h3>
+            <ul class="role-list">
+              {g.roles.map((r) => (
+                <li>
+                  <div class="role-line">
+                    <span>{r.position}</span>
+                    <span class="years">{range(r.startDate, r.endDate)}</span>
+                  </div>
+                  {r.summary && <p>{r.summary}</p>}
+                  {r.highlights.length > 0 && (
+                    <ul>
+                      {r.highlights.map((h) => (
+                        <li>{h}</li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          g.roles.map((r) => (
+            <div>
+              <h3>{g.url ? <a href={g.url}>{g.name}</a> : g.name}</h3>
+              <p class="meta">
+                {r.position}
+                {range(r.startDate, r.endDate) && ` · ${range(r.startDate, r.endDate)}`}
+              </p>
+              {r.summary && <p>{r.summary}</p>}
+              {r.highlights.length > 0 && (
+                <ul>
+                  {r.highlights.map((h) => (
+                    <li>{h}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))
+        )}
       </section>
     ))
   }

@@ -30,7 +30,6 @@
       "url": "https://www.bestbuy.com",
       "location": "Richfield, MN",
       "startDate": "2023",
-      "summary": "Software engineering at Best Buy Corporate. Promoted from Digital Engineer 1 in 2023.",
       "highlights": []
     },
     {
@@ -40,7 +39,6 @@
       "location": "Richfield, MN",
       "startDate": "2022",
       "endDate": "2023",
-      "summary": "Promoted from Associate Digital Engineer in 2022.",
       "highlights": []
     },
     {
@@ -50,7 +48,6 @@
       "location": "Richfield, MN",
       "startDate": "2021",
       "endDate": "2022",
-      "summary": "Joined Best Buy Corporate software engineering after the 2019 internship and earlier store and inventory roles.",
       "highlights": []
     },
     {
@@ -129,6 +126,7 @@
       "organization": "Inver Grove Heights Days",
       "position": "Planning Team Volunteer",
       "url": "https://www.invergroveheightsdays.org",
+      "startDate": "2024",
       "summary": "Help plan and run Inver Grove Heights Days, the city's multi-day community festival attended by thousands, with a parade of 100+ entries, fireworks and events across town. Attend the year-round planning meetings covering park permits, equipment and storage logistics, and event assignments, and coordinate participation from local businesses."
     },
     {
