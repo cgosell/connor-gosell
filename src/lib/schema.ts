@@ -31,12 +31,19 @@ export function personNode() {
       addressCountry: 'US',
     },
     knowsAbout: KNOWS_ABOUT,
-    memberOf: {
-      '@type': 'OrganizationRole',
-      roleName: ORGS.planningCommission.role,
-      startDate: '2025',
-      memberOf: { '@id': orgId(ORGS.planningCommission.id) },
-    },
+    memberOf: [
+      {
+        '@type': 'OrganizationRole',
+        roleName: ORGS.planningCommission.role,
+        startDate: '2025',
+        memberOf: { '@id': orgId(ORGS.planningCommission.id) },
+      },
+      {
+        '@type': 'OrganizationRole',
+        roleName: ORGS.ighDays.role,
+        memberOf: { '@id': orgId(ORGS.ighDays.id) },
+      },
+    ],
     sameAs: [
       PROFILES.github,
       PROFILES.linkedin,

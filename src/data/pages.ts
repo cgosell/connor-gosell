@@ -5,7 +5,7 @@ export const STATIC_PAGES = [
   { path: '/projects/', title: 'Projects', kicker: 'Case studies', llms: 'Index of project case studies' },
   { path: '/experience/', title: 'Experience', kicker: 'Resume', llms: 'Resume in HTML; PDF at /resume.pdf' },
   { path: '/writing/', title: 'Writing', kicker: 'Build notes', llms: 'Blog posts and build notes; RSS at /rss.xml' },
-  { path: '/community/', title: 'Community', kicker: 'Planning commission · Coaching', llms: 'Planning Commission role and soccer coaching experience' },
+  { path: '/community/', title: 'Community', kicker: 'Planning commission · IGH Days · Coaching', llms: 'Planning Commission role, Inver Grove Heights Days planning team, and soccer coaching experience' },
   { path: '/now/', title: 'Now', kicker: 'Current focus', llms: 'What Connor is focused on right now' },
   { path: '/how-i-work/', title: 'How I work', kicker: 'Principles', llms: 'Engineering principles, each tied to a project' },
   { path: '/uses/', title: 'Uses', kicker: 'Tools and stack', llms: 'Tools, platforms and hardware' },

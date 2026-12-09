@@ -27,7 +27,7 @@ export type Org = {
   id: string;
   name: string;
   url?: string;
-  type: 'Organization' | 'LocalBusiness' | 'GovernmentOrganization';
+  type: 'Organization' | 'LocalBusiness' | 'GovernmentOrganization' | 'NGO';
   role: string;
   description: string;
   founded?: string;
@@ -78,6 +78,15 @@ export const ORGS: Record<string, Org> = {
     role: 'Vice Chair',
     description:
       'Reviews land use applications and makes recommendations to the Inver Grove Heights City Council.',
+  },
+  ighDays: {
+    id: 'igh-days',
+    name: 'Inver Grove Heights Days',
+    url: 'https://www.invergroveheightsdays.org',
+    type: 'NGO',
+    role: 'Planning Team Volunteer',
+    description:
+      "Nonprofit that organizes Inver Grove Heights Days, the city's annual multi-day community festival with a parade, fireworks and events across town.",
   },
 };
 

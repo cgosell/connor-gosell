@@ -86,7 +86,8 @@ const schema = [
       <section class="resume-entry">
         <h3>{v.url ? <a href={v.url}>{v.organization}</a> : v.organization}</h3>
         <p class="meta">
-          {v.position} · {range(v.startDate, v.endDate)}
+          {v.position}
+          {(v.startDate || v.endDate) && ` · ${range(v.startDate, v.endDate)}`}
         </p>
         <p>{v.summary}</p>
       </section>
