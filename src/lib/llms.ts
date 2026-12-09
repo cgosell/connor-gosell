@@ -5,7 +5,7 @@ import resume from '../data/resume.json';
 
 const factLines = () => [
   `- Name: ${SITE.name}`,
-  `- Role: Software engineer; Digital Engineer 2 at Best Buy (software engineering at Best Buy Corporate since 2021; at Best Buy since 2016)`,
+  `- Role: Software engineer; Digital Engineer 2 at Best Buy (Associate Digital Engineer 2021, Digital Engineer 1 2022, Digital Engineer 2 since 2023; at Best Buy since 2016)`,
   `- Location: ${SITE.location}, USA`,
   `- Businesses: Owner of ${ORGS.gosellGardens.name} (founded 2024) and ${ORGS.allRound.name} (founded 2021); founder of ${ORGS.snowloco.name}`,
   `- Civic: Vice Chair, ${ORGS.planningCommission.name} (appointed 2025)`,

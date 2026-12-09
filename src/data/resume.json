@@ -29,8 +29,28 @@
       "position": "Digital Engineer 2 (Software Engineer)",
       "url": "https://www.bestbuy.com",
       "location": "Richfield, MN",
+      "startDate": "2023",
+      "summary": "Software engineering at Best Buy Corporate. Promoted from Digital Engineer 1 in 2023.",
+      "highlights": []
+    },
+    {
+      "name": "Best Buy",
+      "position": "Digital Engineer 1",
+      "url": "https://www.bestbuy.com",
+      "location": "Richfield, MN",
+      "startDate": "2022",
+      "endDate": "2023",
+      "summary": "Promoted from Associate Digital Engineer in 2022.",
+      "highlights": []
+    },
+    {
+      "name": "Best Buy",
+      "position": "Associate Digital Engineer",
+      "url": "https://www.bestbuy.com",
+      "location": "Richfield, MN",
       "startDate": "2021",
-      "summary": "Software engineering at Best Buy Corporate.",
+      "endDate": "2022",
+      "summary": "Joined Best Buy Corporate software engineering after the 2019 internship and earlier store and inventory roles.",
       "highlights": []
     },
     {
@@ -197,7 +217,7 @@
     }
   ],
   "meta": {
-    "lastModified": "2026-12-05",
+    "lastModified": "2026-12-09",
     "todo": [
       "Best Buy: add 3–5 highlights for the Digital Engineer 2 role (from your resume).",
       "Best Buy: confirm titles and end dates for the store and intern roles.",
