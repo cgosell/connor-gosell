@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import Todo from '../components/Todo.astro';
+import resume from '../data/resume.json';
+import { abs } from '../data/site';
+import { PERSON_ID } from '../lib/schema';
+
+const range = (start?: string, end?: string) => {
+  if (!start && !end) return '';
+  if (start && end && start === end) return start;
+  return `${start ?? ''}–${end ?? 'present'}`;
+};
+
+// Group consecutive roles at the same employer (Best Buy) under one heading.
+type Work = {
+  name: string;
+  position: string;
+  url?: string;
+  startDate?: string;
+  endDate?: string;
+  summary?: string;
+  highlights: string[];
+};
+type Volunteer = { organization: string; position: string; url?: string; startDate?: string; endDate?: string; summary?: string };
+const work = resume.work as Work[];
+const volunteer = resume.volunteer as Volunteer[];
+const groups: { name: string; url?: string; roles: Work[] }[] = [];
+for (const w of work) {
+  const last = groups[groups.length - 1];
+  if (last && last.name === w.name) last.roles.push(w);
+  else groups.push({ name: w.name, url: w.url, roles: [w] });
+}
+// Overall span for an employer block: earliest start to latest end ("present" if any role is current).
+const span = (roles: Work[]) => {
+  const starts = roles.map((r) => r.startDate).filter(Boolean) as string[];
+  const start = starts.sort()[0];
+  const current = roles.some((r) => r.startDate && !r.endDate);
+  const end = current ? undefined : (roles.map((r) => r.endDate).filter(Boolean) as string[]).sort().pop();
+  return range(start, end);
+};
+
+const schema = [
+  {
+    '@type': 'ProfilePage',
+    url: abs('/experience/'),
+    name: 'Experience and resume of Connor Gosell',
+    mainEntity: { '@id': PERSON_ID },
+    dateModified: resume.meta.lastModified,
+  },
+];
+---
+
+<Base
+  title="Experience"
+  description="Resume of Connor Gosell: software engineer at Best Buy since 2021, owner of Gosell Gardens and All Round Contracting, founder of Snowloco. Bachelor of Science, Illinois State University."
+  path="/experience/"
+  schema={schema}
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Experience', path: '/experience/' }]}
+>
+  <h1>Experience</h1>
+  <p class="lede">{resume.basics.summary}</p>
+  <p><a class="button" href="/resume.pdf" download="Connor-Gosell-Resume.pdf">Download PDF resume</a></p>
+
+  <Todo items={resume.meta.todo} />
+
+  <h2>Work</h2>
+  {
+    groups.map((g) => (
+      <section class="resume-entry">
+        {g.roles.length > 1 ? (
+          <>
+            <h3 class="employer">
+              <span>{g.url ? <a href={g.url}>{g.name}</a> : g.name}</span>
+              <span class="years">{span(g.roles)}</span>
+            </h3>
+            <ul class="role-list">
+              {g.roles.map((r) => (
+                <li>
+                  <div class="role-line">
+                    <span>{r.position}</span>
+                    <span class="years">{range(r.startDate, r.endDate)}</span>
+                  </div>
+                  {r.summary && <p>{r.summary}</p>}
+                  {r.highlights.length > 0 && (
+                    <ul>
+                      {r.highlights.map((h) => (
+                        <li>{h}</li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          g.roles.map((r) => (
+            <div>
+              <h3>{g.url ? <a href={g.url}>{g.name}</a> : g.name}</h3>
+              <p class="meta">
+                {r.position}
+                {range(r.startDate, r.endDate) && ` · ${range(r.startDate, r.endDate)}`}
+              </p>
+              {r.summary && <p>{r.summary}</p>}
+              {r.highlights.length > 0 && (
+                <ul>
+                  {r.highlights.map((h) => (
+                    <li>{h}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))
+        )}
+      </section>
+    ))
+  }
+
+  <h2>Community and volunteer</h2>
+  {
+    volunteer.map((v) => (
+      <section class="resume-entry">
+        <h3>{v.url ? <a href={v.url}>{v.organization}</a> : v.organization}</h3>
+        <p class="meta">
+          {v.position}
+          {(v.startDate || v.endDate) && ` · ${range(v.startDate, v.endDate)}`}
+        </p>
+        <p>{v.summary}</p>
+      </section>
+    ))
+  }
+
+  <h2>Education</h2>
+  {
+    resume.education.map((e) => (
+      <section class="resume-entry">
+        <h3><a href={e.url}>{e.institution}</a></h3>
+        <p class="meta">{e.studyType}</p>
+      </section>
+    ))
+  }
+
+  <h2>Skills</h2>
+  <table>
+    <tbody>
+      {
+        resume.skills.map((s) => (
+          <tr>
+            <th scope="row">{s.name}</th>
+            <td>{s.keywords.join(', ')}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <h2>Projects</h2>
+  <ul>
+    {resume.projects.map((p) => <li><a href={p.url.replace('https://connorgosell.com', '')}>{p.name}</a></li>)}
+  </ul>
+</Base>

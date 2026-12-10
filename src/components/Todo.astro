@@ -1,0 +1,21 @@
+---
+/** Notes for Connor. Rendered only in dev and Netlify deploy previews. */
+import { SHOW_DRAFTS } from '../data/site';
+interface Props {
+  items: string[];
+}
+const { items } = Astro.props;
+---
+
+{
+  SHOW_DRAFTS && items.length > 0 && (
+    <aside class="todo" aria-label="Notes for Connor (preview only)">
+      <strong>Preview only · needs your input</strong>
+      <ul>
+        {items.map((t) => (
+          <li>{t}</li>
+        ))}
+      </ul>
+    </aside>
+  )
+}

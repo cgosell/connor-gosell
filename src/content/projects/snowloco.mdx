@@ -1,0 +1,76 @@
+---
+title: Snowloco
+kicker: SaaS · Snow removal
+summary: "Snowloco is the CRM I'm building for snow removal companies. It organizes customers into routes, tracks the work done in each storm, and turns that work into invoices."
+description: Snowloco is a multi-tenant CRM for snow removal businesses, built by Connor Gosell, that organizes customers into routes, tracks work by storm, and turns completed work into invoices.
+status: Live
+role: Founder and sole engineer
+org: snowloco
+url: https://snowloco.com
+featured: true
+order: 3
+schemaType: SoftwareApplication
+applicationCategory: BusinessApplication
+stack: []
+results:
+  - Live at snowloco.com and open for sign-ups.
+next:
+  - Grow discovery through search and content aimed at snow removal operators.
+  - Onboard a handful of outside companies and let their routes drive the roadmap.
+related: [gosell-gardens-platform]
+todo:
+  - Add the year you started Snowloco (shown in the header).
+  - Add the stack. It is left blank so nothing is guessed.
+  - Add screenshots of the route and storm screens with demo data.
+  - Check the "Key decisions" section matches how tenancy actually works.
+---
+import Diagram from '../../components/Diagram.astro';
+
+## The problem
+
+Snow removal runs on storms, not calendars. When it snows, a crew needs to know which properties to clear, in what order, what has been done, and what to bill, and every customer wants to know when they will be plowed. Most small operators run this on paper, spreadsheets and text threads. I have done snow removal for more than a decade, so I know exactly where those break.
+
+## A pivot
+
+Snowloco started as a crowdsourced snowfall map where people reported their own totals. It was fun, but it didn't solve a problem anyone would pay for. The problem I kept running into was operational: routes, storms and billing. I rebuilt Snowloco as a CRM for snow removal companies.
+
+## My role
+
+Founder and only engineer: product, data model, application, billing, hosting and marketing.
+
+## Architecture
+
+<Diagram
+  caption="Snowloco: every record belongs to an organization; storms tie routes and completed work to invoices."
+  columns={[
+    { title: 'Tenant', nodes: [
+      { id: 'org', label: 'Organization', sub: 'company account' },
+      { id: 'users', label: 'Users', sub: 'owner, crew' },
+    ]},
+    { title: 'Operations', nodes: [
+      { id: 'customers', label: 'Customers', sub: 'properties' },
+      { id: 'routes', label: 'Routes', sub: 'ordered stops' },
+      { id: 'storms', label: 'Storms', sub: 'events' },
+    ]},
+    { title: 'Billing', nodes: [
+      { id: 'visits', label: 'Completed work', sub: 'per storm, per stop' },
+      { id: 'invoices', label: 'Invoices', sub: 'per customer' },
+    ]},
+  ]}
+  edges={[
+    { from: 'org', to: 'customers' },
+    { from: 'org', to: 'users', label: 'members' },
+    { from: 'customers', to: 'routes' },
+    { from: 'storms', to: 'visits' },
+    { from: 'routes', to: 'visits' },
+    { from: 'visits', to: 'invoices' },
+  ]}
+/>
+
+## Key decisions and trade-offs
+
+**Tenant isolation in the data layer.** Every row belongs to an organization, and isolation is enforced where the data lives rather than trusted to application code alone. One missed filter in a query should not be able to show one company's customers to another.
+
+**The storm is the unit of work.** Routes are reusable; storms are events. Completed work hangs off a storm and a stop, which makes "what did we do in the March 3 storm and what do we bill for it" a simple question.
+
+**Built from a real operation.** Features came from what an actual snow removal business needed on storm nights, which kept the scope small and the workflows short enough to use with gloves on.

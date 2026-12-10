@@ -1,0 +1,133 @@
+---
+/**
+ * Architecture diagram used on every case study, so they all share one visual language.
+ * Data-driven: columns of nodes left-to-right, edges by node id.
+ * Colors come from CSS variables, so it follows light/dark mode.
+ */
+interface Node {
+  id: string;
+  label: string;
+  sub?: string;
+}
+interface Props {
+  caption: string;
+  columns: { title?: string; nodes: Node[] }[];
+  edges: { from: string; to: string; label?: string }[];
+}
+const { caption, columns, edges } = Astro.props;
+
+const NODE_W = 176;
+const NODE_H = 58;
+const GAP_X = 76;
+const GAP_Y = 22;
+const PAD = 16;
+const HEAD = columns.some((c) => c.title) ? 30 : 0;
+
+const tallest = Math.max(...columns.map((c) => c.nodes.length));
+const innerH = tallest * NODE_H + (tallest - 1) * GAP_Y;
+const width = PAD * 2 + columns.length * NODE_W + (columns.length - 1) * GAP_X;
+const height = PAD * 2 + HEAD + innerH;
+
+type Placed = Node & { x: number; y: number; col: number };
+const placed = new Map<string, Placed>();
+columns.forEach((col, c) => {
+  const colH = col.nodes.length * NODE_H + (col.nodes.length - 1) * GAP_Y;
+  const offset = (innerH - colH) / 2;
+  col.nodes.forEach((n, i) => {
+    placed.set(n.id, {
+      ...n,
+      col: c,
+      x: PAD + c * (NODE_W + GAP_X),
+      y: PAD + HEAD + offset + i * (NODE_H + GAP_Y),
+    });
+  });
+});
+
+const paths = edges
+  .map((e) => {
+    const a = placed.get(e.from);
+    const b = placed.get(e.to);
+    if (!a || !b) return null;
+    let d: string;
+    let lx: number;
+    let ly: number;
+    if (b.col > a.col) {
+      const x1 = a.x + NODE_W, y1 = a.y + NODE_H / 2, x2 = b.x - 6, y2 = b.y + NODE_H / 2;
+      const mx = (x1 + x2) / 2;
+      d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+      lx = mx; ly = (y1 + y2) / 2 - 6;
+    } else if (b.col < a.col) {
+      const x1 = a.x, y1 = a.y + NODE_H / 2 + 8, x2 = b.x + NODE_W + 6, y2 = b.y + NODE_H / 2 + 8;
+      const mx = (x1 + x2) / 2;
+      d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+      lx = mx; ly = (y1 + y2) / 2 + 14;
+    } else {
+      const down = b.y > a.y;
+      const x = a.x + NODE_W / 2;
+      const y1 = down ? a.y + NODE_H : a.y;
+      const y2 = down ? b.y - 6 : b.y + NODE_H + 6;
+      d = `M${x},${y1} L${x},${y2}`;
+      lx = x + 8; ly = (y1 + y2) / 2 + 4;
+    }
+    return { d, label: e.label, lx, ly, text: `${a.label} → ${b.label}${e.label ? ` (${e.label})` : ''}` };
+  })
+  .filter((p): p is NonNullable<typeof p> => p !== null);
+
+const uid = 'd' + Math.abs([...caption].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7)).toString(36);
+---
+
+<figure class="diagram">
+  <div class="diagram-scroll">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
+      height={height}
+      role="img"
+      aria-labelledby={`${uid}-t ${uid}-d`}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <title id={`${uid}-t`}>{caption}</title>
+      <desc id={`${uid}-d`}>{paths.map((p) => p.text).join('; ')}</desc>
+      <defs>
+        <marker id={`${uid}-arrow`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" class="d-arrow"></path>
+        </marker>
+      </defs>
+      {
+        columns.map((col, c) =>
+          col.title ? (
+            <text class="d-col" x={PAD + c * (NODE_W + GAP_X) + NODE_W / 2} y={PAD + 12} text-anchor="middle">
+              {col.title}
+            </text>
+          ) : null,
+        )
+      }
+      {paths.map((p) => <path d={p.d} class="d-edge" marker-end={`url(#${uid}-arrow)`} />)}
+      {
+        paths.map((p) =>
+          p.label ? (
+            <text class="d-elabel" x={p.lx} y={p.ly} text-anchor="middle">
+              {p.label}
+            </text>
+          ) : null,
+        )
+      }
+      {
+        [...placed.values()].map((n) => (
+          <g>
+            <rect class="d-node" x={n.x} y={n.y} width={NODE_W} height={NODE_H} rx="8" />
+            <text class="d-label" x={n.x + NODE_W / 2} y={n.y + (n.sub ? 25 : 34)} text-anchor="middle">
+              {n.label}
+            </text>
+            {n.sub && (
+              <text class="d-sub" x={n.x + NODE_W / 2} y={n.y + 43} text-anchor="middle">
+                {n.sub}
+              </text>
+            )}
+          </g>
+        ))
+      }
+    </svg>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>

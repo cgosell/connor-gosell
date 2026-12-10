@@ -1,0 +1,62 @@
+---
+title: Barn feed tracker
+kicker: IoT · Farm operations
+summary: "I built a feed tracker for our barn: a Raspberry Pi with buttons and a small screen. It logs feed as we use it, keeps a running count, and alerts me when it's time to reorder."
+description: Connor Gosell built a barn feed tracker for Gosell Gardens, a Raspberry Pi with physical buttons and a small screen that logs feed usage as it happens, keeps a running inventory and sends an alert when stock runs low.
+status: In progress
+role: Sole designer and engineer
+org: gosellGardens
+order: 5
+schemaType: SoftwareApplication
+applicationCategory: IoT inventory
+stack: [Raspberry Pi, Physical buttons, Display, Supabase]
+results:
+  - Feed use gets recorded at the moment it happens, by whoever is doing chores, with no phone needed.
+next:
+  - Use the usage history to predict the reorder date instead of only alerting on a threshold.
+related: [greenhouse-monitoring, gosell-gardens-platform]
+todo:
+  - Confirm stack, status and start year.
+  - Add a photo of the device in the barn.
+  - Say how alerts are delivered (text, email, admin page).
+---
+import Diagram from '../../components/Diagram.astro';
+
+## The problem
+
+Running out of feed is a problem you only notice when the bin is empty. Tracking it on a whiteboard or in a phone app depends on someone remembering, with dirty gloves on, in a cold barn.
+
+## My role
+
+Designed and built the device, its software and the inventory backend.
+
+## Architecture
+
+<Diagram
+  caption="Barn feed tracker: button presses on the Pi log usage; the backend keeps inventory and raises low-stock alerts."
+  columns={[
+    { title: 'Barn', nodes: [
+      { id: 'buttons', label: 'Buttons', sub: 'one per feed type' },
+      { id: 'pi', label: 'Raspberry Pi', sub: 'screen shows stock' },
+    ]},
+    { title: 'Backend', nodes: [
+      { id: 'db', label: 'Inventory', sub: 'usage log' },
+      { id: 'alert', label: 'Low-stock check' },
+    ]},
+    { title: 'People', nodes: [
+      { id: 'me', label: 'Alert', sub: 'time to reorder' },
+    ]},
+  ]}
+  edges={[
+    { from: 'buttons', to: 'pi' },
+    { from: 'pi', to: 'db', label: 'usage' },
+    { from: 'db', to: 'alert' },
+    { from: 'alert', to: 'me' },
+  ]}
+/>
+
+## Key decisions and trade-offs
+
+**Buttons beat apps in a barn.** One press per scoop or bag is faster and more reliable than unlocking a phone, and anyone can do it without an account.
+
+**Show the number where the work happens.** The screen shows current stock on the device itself, so the person doing chores sees it without looking anything up.

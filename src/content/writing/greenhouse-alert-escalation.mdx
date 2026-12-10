@@ -1,0 +1,36 @@
+---
+title: Designing alerts for a greenhouse that can't wait until morning
+description: How I designed escalating text and phone alerts for a Raspberry Pi greenhouse monitor, and why silence is treated as an alarm.
+pubDate: 2026-12-05
+draft: true
+tags: [IoT, alerting, Supabase, Twilio]
+projects: [greenhouse-monitoring]
+---
+
+{/* DRAFT for Connor to edit. Every fact here comes from the project notes; check the details and rewrite in your voice. */}
+
+A greenhouse in a Minnesota spring is one failed heater away from losing weeks of work. When I built the monitor for ours, logging temperature was the easy part. The hard part was making sure a person actually wakes up when something goes wrong.
+
+## Notifications are not alerts
+
+A push notification at 2 a.m. gets swiped away. A text gets missed. An alert, for my purposes, is something that keeps going until a human acknowledges it.
+
+So escalation runs as a sequence per contact: a text, then a phone call, then another call, then on to the next person in the list. If a text or call fails outright, it skips straight to the next step instead of waiting.
+
+## Why not message everyone at once?
+
+I tried to imagine the broadcast version: everyone gets a text, everyone assumes someone else has it. A sequence makes ownership obvious. It's your turn until you answer or it moves on.
+
+## Silence is an alarm
+
+The most dangerous failure isn't a cold reading. It's *no* reading, because the power is out, the Wi‑Fi died, or the Pi crashed. The Pi can't report its own power loss, so the cloud side watches for missing readings on a schedule and treats a gap as an incident.
+
+## Keep the knobs out of the code
+
+Thresholds, contacts, order and cooldowns all live in the database and can be edited from an admin page. The worst time to deploy a code change is during a cold snap at midnight.
+
+## What I'd change
+
+- {/* TODO: what surprised you once it was running? false alarms, cooldown tuning, carrier issues? */}
+
+The full write-up, with an architecture diagram, is on the [greenhouse monitoring project page](/projects/greenhouse-monitoring/).
