@@ -1,62 +1,300 @@
 ---
 title: Barn feed tracker
-kicker: IoT · Farm operations
-summary: "I built a feed tracker for our barn: a Raspberry Pi with buttons and a small screen. It logs feed as we use it, keeps a running count, and alerts me when it's time to reorder."
-description: Connor Gosell built a barn feed tracker for Gosell Gardens, a Raspberry Pi with physical buttons and a small screen that logs feed usage as it happens, keeps a running inventory and sends an alert when stock runs low.
-status: In progress
-role: Sole designer and engineer
+kicker: IoT · Farm operations · Cost control
+summary: "I built a feed tracker for our pole barn that turns every bag pulled off the rack into a priced, timestamped record. Two arcade buttons and a small screen on a Raspberry Pi feed a Supabase backend that knows what's on hand, what we spend each month and when we'll run out, and it texts us before we do, so we buy by the pallet on our schedule instead of by the bag in a hurry."
+description: Connor Gosell built a barn feed tracker for Gosell Gardens, a Raspberry Pi with arcade buttons, a 16x2 screen and an offline-first Python agent that logs every bag of feed, syncs it to Supabase Postgres through a device-authenticated Edge Function, tracks on-hand inventory and cost per bag, forecasts the run-out date and sends low-stock texts through Twilio, so feed is bought in bulk on schedule and waste is caught early.
+status: Live
+started: '2026'
+role: Sole designer and engineer (hardware, Pi agent, database, Edge Functions, admin UI)
 org: gosellGardens
 order: 5
 schemaType: SoftwareApplication
-applicationCategory: IoT inventory
-stack: [Raspberry Pi, Physical buttons, Display, Supabase]
+applicationCategory: IoT inventory and cost tracking
+stack:
+  - Raspberry Pi 3 Model B
+  - Python 3 (standard library + gpiozero)
+  - SQLite
+  - 16x2 I2C LCD (HD44780 + PCF8574)
+  - Arcade buttons + piezo buzzer
+  - systemd + hardware watchdog
+  - Supabase Postgres (RLS, SQL functions)
+  - Supabase Edge Functions (Deno, TypeScript)
+  - Twilio SMS
+  - React + MUI admin dashboard
+  - Netlify
 results:
-  - Feed use gets recorded at the moment it happens, by whoever is doing chores, with no phone needed.
+  - Every bag pulled off the rack becomes a timestamped record with the price of that bag attached, so monthly and yearly feed spend is a number on a dashboard instead of a guess.
+  - On-hand stock, days per bag and a projected run-out date for each feed, updated within seconds of a button press.
+  - Low-stock texts that go out once per low spell, early enough to order a full pallet instead of making a last-minute run for single bags.
+  - A device that keeps working with no internet; presses are saved on the Pi and uploaded later without double counting.
+  - Live in the pole barn since December 2026, built on the farm's existing Supabase, Twilio and Netlify setup, so it added no new software subscription.
 next:
-  - Use the usage history to predict the reorder date instead of only alerting on a threshold.
+  - Draft the pallet order automatically when the projected run-out date gets close to the supplier's lead time.
+  - Show feed cost per bird per month alongside cost per bag, once flock counts live in the same database.
+  - Add a heated, sealed enclosure so the screen stays readable through a Minnesota January.
 related: [greenhouse-monitoring, gosell-gardens-platform]
 todo:
-  - Confirm stack, status and start year.
-  - Add a photo of the device in the barn.
-  - Say how alerts are delivered (text, email, admin page).
+  - "Savings numbers: the calculator starts empty on purpose. Send me your store price per bag, how many emergency runs a year this replaces, what one run costs you, and what the hardware cost, and I can prefill it and add a real savings scorecard."
+  - "Tell me whether your real pallet price per bag can appear on the public page, or should stay private."
+  - Add a photo of the device on the post in the barn, and a screenshot of the Feed dashboard (no contact names or phone numbers visible).
+  - Check the "What I'd do next" list; those are suggestions, not your plans.
 ---
 import Diagram from '../../components/Diagram.astro';
+import SavingsCalculator from '../../components/SavingsCalculator.astro';
+
+## Where the savings come from
+
+Feed is one of the biggest recurring costs on a small farm, and most of what you lose on it is invisible: a rushed trip to town because the bin is empty, a bag bought at store prices because the pallet order went in late, a second bag pulled because two people fed the same pen. None of that shows up until you've already paid for it.
+
+The tracker exists to make that money visible and then stop losing it. Each lever below is backed by something the system actually records.
+
+| Lever | What it saves | What the tracker records to make it work |
+|---|---|---|
+| **Buy by the pallet, on schedule** | The gap between the pallet price per bag and the store price per bag, on every bag you would otherwise buy in a hurry. | Stock on hand, days per bag over the last 60 days and a projected run-out date for each feed, plus a low-stock text with enough lead time to order. |
+| **No emergency runs** | Fuel and time for trips made only because the feed ran out. | A low-stock alert at a level set per feed, sent once per low spell and repeated only if stock stays low. |
+| **Catch double feeding** | Bags used twice in one day by mistake. | A "2nd bag today!" warning on the screen and a triple beep when the same feed is pulled twice in a day. |
+| **Catch shrink** | Bags lost to spills, mice, damage or miscounts. | Rack counts reset on hand to the truth, and the gap between the expected number and the count is the shrink. |
+| **Know the real cost** | Pricing eggs and birds from actual feed spend instead of a guess. | The cost per bag at the moment each bag was logged, rolled up by month and year. |
+| **No new subscription** | A paid inventory tool and its seat fees. | It runs on the farm's existing Supabase project, Twilio account and Netlify site. |
+
+Every dollar figure on this page comes from those records or from numbers you type in. The calculator below does the math; it doesn't make up a baseline.
+
+<SavingsCalculator />
+
+### How each number is calculated
+
+```text
+pallet price per bag  = delivery total cost ÷ bags on the pallet
+bulk savings / year   = bags per year × (store price per bag − pallet price per bag)
+trip savings / year   = emergency runs avoided × (fuel + time for one run)
+waste caught / year   = bags of double feeding or shrink caught × pallet price per bag
+total savings / year  = bulk + trips + waste
+payback (months)      = one-time hardware cost ÷ (total savings per year ÷ 12)
+```
+
+The inputs come from the system, not a spreadsheet. **Bags per year** is the tracker's own year-to-date count. **Pallet price** comes from the delivery record: entering a pallet's total cost works out the price per bag and can make it the new cost per bag. **Waste caught** comes from second-bag warnings and the gap between computed stock and a physical rack count.
 
 ## The problem
 
-Running out of feed is a problem you only notice when the bin is empty. Tracking it on a whiteboard or in a phone app depends on someone remembering, with dirty gloves on, in a cold barn.
+Running out of feed is a problem you only notice when the bin is empty. Tracking it on a whiteboard or in a phone app depends on someone remembering, with dirty gloves on, in a cold barn. When the count is wrong, the fix is always the most expensive one: drop what you're doing, drive to the farm store and pay store prices for a few bags to get through until a real order comes in.
+
+I wanted the count to be right without anyone thinking about it, and I wanted every bag to carry a price, so feed spend would be something I could read and plan around.
 
 ## My role
 
-Designed and built the device, its software and the inventory backend.
+I designed and built all of it: the hardware and wiring, the Python agent on the Pi, the Postgres schema and SQL functions, the two Edge Functions, the low-stock texting, the installer and the admin dashboard inside the Gosell Gardens site.
 
-## Architecture
+## How it works at a glance
 
 <Diagram
-  caption="Barn feed tracker: button presses on the Pi log usage; the backend keeps inventory and raises low-stock alerts."
+  caption="Barn feed tracker: a button press is saved on the Pi first, synced to Supabase through a device-authenticated Edge Function, priced and summarized in Postgres, and pushed back to the barn screen, the admin dashboard and, when stock is low, a text message."
   columns={[
-    { title: 'Barn', nodes: [
-      { id: 'buttons', label: 'Buttons', sub: 'one per feed type' },
-      { id: 'pi', label: 'Raspberry Pi', sub: 'screen shows stock' },
+    { title: 'Pole barn', nodes: [
+      { id: 'buttons', label: 'Arcade buttons', sub: 'Chicken · Duck' },
+      { id: 'pi', label: 'Raspberry Pi 3', sub: 'Python agent' },
+      { id: 'lcd', label: '16x2 screen + buzzer', sub: 'stock, undo, warnings' },
     ]},
-    { title: 'Backend', nodes: [
-      { id: 'db', label: 'Inventory', sub: 'usage log' },
-      { id: 'alert', label: 'Low-stock check' },
+    { title: 'On the Pi', nodes: [
+      { id: 'sqlite', label: 'SQLite queue', sub: 'every bag saved first' },
+      { id: 'cache', label: 'Cached summary', sub: 'works offline' },
+    ]},
+    { title: 'Supabase', nodes: [
+      { id: 'ingest', label: 'feed-ingest', sub: 'device key auth' },
+      { id: 'db', label: 'Postgres', sub: 'events, stock, cost' },
+      { id: 'admin', label: 'feed-admin', sub: 'admins only' },
     ]},
     { title: 'People', nodes: [
-      { id: 'me', label: 'Alert', sub: 'time to reorder' },
+      { id: 'twilio', label: 'Twilio SMS', sub: 'low-stock text' },
+      { id: 'dash', label: 'Feed dashboard', sub: 'Netlify site' },
     ]},
   ]}
   edges={[
     { from: 'buttons', to: 'pi' },
-    { from: 'pi', to: 'db', label: 'usage' },
-    { from: 'db', to: 'alert' },
-    { from: 'alert', to: 'me' },
+    { from: 'pi', to: 'lcd' },
+    { from: 'pi', to: 'sqlite', label: 'press' },
+    { from: 'sqlite', to: 'ingest', label: 'sync' },
+    { from: 'ingest', to: 'db' },
+    { from: 'ingest', to: 'cache', label: 'summary' },
+    { from: 'db', to: 'twilio', label: 'low' },
+    { from: 'dash', to: 'db', label: 'RLS' },
+    { from: 'admin', to: 'db' },
   ]}
 />
 
+## The hardware
+
+The device lives on a post next to the pallet racking, where the bags actually come off.
+
+| Part | Why this part |
+|---|---|
+| Raspberry Pi 3 Model B | Built-in WiFi and plenty of headroom for the agent. Any Pi with WiFi works. |
+| 16x2 character LCD with an I2C backpack | Readable at a glance, four wires (power, ground, SDA, SCL), and the agent finds its address on its own. |
+| Two lit arcade buttons, one per feed | Big enough to hit with gloves on. Each one connects a GPIO pin to ground using the Pi's internal pull-ups, so no resistors. |
+| Piezo buzzer | Confirms every press by sound, which matters when the screen is slow in the cold. |
+| Optional NPN transistor per button | Lets the software drive the button lights: lit when idle, blinking during the undo window. |
+
+Pins, feeds and the screen address all live in one `device.json` file on the Pi, so adding a third feed is an admin setting plus one line of config, with no code change. I also wrote two test tools, `feed-test-screen` and `feed-test-buttons`, so a wiring problem can be found in the barn without reading logs.
+
+The Pi 3 is officially rated from 32°F up, and the LCD is the weak spot below freezing: it updates slowly and fades. That's why the buzzer exists. Every press still gets logged and confirmed by sound when the screen is hard to read.
+
+## On the Pi: an offline-first agent
+
+The agent is a single Python program that uses only the standard library plus `gpiozero`, so it installs on a fresh Raspberry Pi OS Lite image with nothing exotic. It runs as a systemd service with a few separate jobs:
+
+- **Buttons.** Each press is debounced, and the same button pressed again within 1.5 seconds is ignored, so a shaky double tap is one bag.
+- **Local store.** Every bag is written to SQLite on the SD card *before* anything touches the network. Each bag gets a UUID generated on the Pi, and that ID follows it to the cloud.
+- **Upload loop.** Right after a press, and every 5 minutes as a heartbeat, the agent posts anything unsynced, up to 200 bags per request. While something is waiting it retries every 30 seconds. A bag the server rejects outright is marked and stops retrying, so one bad record never blocks the queue.
+- **Screen and sound.** The top line says what just happened; the bottom line rotates through pages every 3 seconds: on hand per feed, month and year counts, the undo countdown, and `Offline 3 queued` when the WiFi is down.
+- **Watchdog.** The agent checks in with the systemd watchdog every few seconds, and systemd restarts it if it ever hangs. A hardware watchdog reboots the Pi if the whole system freezes.
+
+### The undo window
+
+People grab the wrong button. Instead of a separate undo button, pressing the **same** button again within its window takes that bag back. Each feed has its own window (2 minutes by default, set from the dashboard), so Chicken and Duck can both be undoable at the same time, and taking one back never touches the other.
+
+| You press | Screen | Beeps | What's recorded |
+|---|---|---|---|
+| Chicken | `Chicken +1 bag` | one | a new bag, status logged |
+| Chicken again within 2 minutes | `Chicken removed` | two short | the same bag, status undone |
+| Chicken after the window, same day | `2nd bag today!` | three | a new bag, still logged |
+| Chicken with no WiFi | `Saved offline` | one | a new bag, queued on the SD card |
+
+The Pi decides undo on its own, so it works offline too. It sends the latest state of each bag with the time of that change, and the server keeps whichever version is newest.
+
+### Install and upkeep
+
+One script, `push-to-pi.sh`, copies the agent to the Pi and runs the installer. The installer turns on I2C, sets the time zone to Central, installs the service, the watchdog, log size limits and automatic security updates, and reboots once if it needs to. Without a `device.json` the agent runs in **local-only mode**, saving every bag on the SD card, so the device was useful in the barn before the cloud side existed. Once it gets a key, everything saved locally uploads within seconds.
+
+## The life of one button press
+
+<Diagram
+  caption="One press, end to end. The Pi owns the bag's ID and its latest state, the server keeps the newest version of each bag, and the reply carries the summary the screen shows next."
+  columns={[
+    { nodes: [
+      { id: 'p1', label: '1. Press', sub: '1.5 s lockout' },
+      { id: 'p2', label: '2. SQLite row', sub: 'UUID + timestamp' },
+    ]},
+    { nodes: [
+      { id: 'p3', label: '3. POST feed-ingest', sub: 'x-device-key' },
+      { id: 'p4', label: '4. Key check', sub: 'SHA-256 hash' },
+    ]},
+    { nodes: [
+      { id: 'p5', label: '5. Upsert', sub: 'newest change wins' },
+      { id: 'p6', label: '6. Price trigger', sub: 'cost per bag now' },
+    ]},
+    { nodes: [
+      { id: 'p7', label: '7. Summary', sub: 'on hand, run-out' },
+      { id: 'p8', label: '8. Low-stock check', sub: 'text once per spell' },
+    ]},
+  ]}
+  edges={[
+    { from: 'p1', to: 'p2' },
+    { from: 'p2', to: 'p3' },
+    { from: 'p3', to: 'p4' },
+    { from: 'p4', to: 'p5' },
+    { from: 'p5', to: 'p6' },
+    { from: 'p6', to: 'p7' },
+    { from: 'p7', to: 'p8' },
+  ]}
+/>
+
+1. The press goes to the tracker logic, which decides: new bag, undo, or second bag today.
+2. The bag is written to SQLite with an ID generated on the Pi, the screen updates and the buzzer confirms. The person doing chores is done; everything after this happens in the background.
+3. The upload loop posts the unsynced bags to the `feed-ingest` Edge Function with the device's key in a header.
+4. The function hashes the key and matches it against stored hashes. Raw keys are never stored, and a disabled device is turned away.
+5. A SQL function inserts each bag, or updates it only if the incoming change is newer than the stored one and came from the same device. A retry after a dropped connection can never count a bag twice.
+6. A trigger stamps the bag with the feed's current cost per bag, so the spend for that bag stays at the price actually paid.
+7. The function runs the summary query and returns it, with the current settings, in the same response. The Pi caches it, which is how the screen still shows stock when the WiFi drops.
+8. If any bag changed, the low-stock check runs. A failed text never delays the reply to the barn.
+
+## In the cloud
+
+### Two Edge Functions, two kinds of caller
+
+**`feed-ingest`** is the only thing the Pi talks to. It runs without JWT verification because the device isn't a user; it authenticates with a long random key that starts with `fdk_` and is stored only as a SHA-256 hash. It accepts up to 200 bags per call, records the device's health (agent version, uptime, queue length, screen address, recent errors) as its last-seen status, and answers with the settings and a compact summary sized for a 16-character screen.
+
+**`feed-admin`** is for signed-in admins only: add a device and issue its key (shown once, downloadable as `device.json`), issue a new key, re-run the stock check and send a test text.
+
+### Security model
+
+- Every `feed_*` table has row level security on, and every policy checks one function, `feed_private.is_admin()`, which looks up the signed-in user's role. Anonymous visitors get nothing.
+- Device keys live in a table no browser role can read at all; only the service role behind `feed-ingest` touches it.
+- Only the service role can run the ingest SQL function, and a device can only change bags it created.
+- The summary and chart functions run as `SECURITY INVOKER`, so the same function serves the admin page through RLS and the Edge Functions through the service role, with no privileged copy to keep in sync.
+- Timestamps from the device are capped at one minute in the future, so a Pi with a bad clock can't post bags dated next week.
+
+### Data model
+
+| Table | One row per | Notes |
+|---|---|---|
+| `feed_settings` | the farm (single row) | Time zone, undo window, second-bag warning, low-stock repeat hours, text prefix. |
+| `feed_types` | feed and button | Button key, 10-character screen name, bag weight, **cost per bag**, low-stock level. |
+| `feed_devices` | Pi | Name, active flag, key prefix, last seen, last health report. |
+| `feed_device_keys` | device | SHA-256 of the key. Service role only. |
+| `feed_events` | bag pulled | ID from the Pi, status logged or undone, time pressed, **cost per bag when logged**, last change time on the device. |
+| `feed_deliveries` | pallet or batch received | Bags, **total cost**, supplier, date. Adds to on hand. |
+| `feed_counts` | physical rack count | Resets on hand to what's really on the rack. |
+| `feed_alerts` | text attempt | Who it went to, what was sent, stock at the time, success or error. |
+
+The low-stock texts go to the same contact list the greenhouse alerts already use, through a new `feed_low_stock` subscription. Farm contacts stay in one place, and nothing else in the existing schema changed.
+
+### How the numbers work
+
+```text
+on hand           = latest rack count
+                    + bags delivered since that count
+                    − bags logged since that count
+
+days per bag      = days since the first bag in the last 60 days
+                    ÷ bags logged in the last 60 days      (needs 2+ bags)
+
+runs out around   = today + on hand × days per bag
+
+cost this month   = Σ cost per bag of bags logged this month
+cost this year    = Σ cost per bag of bags logged this year
+
+low               = on hand ≤ that feed's low-stock level
+```
+
+All of it is one SQL function, `feed_summary()`, computed on read in the farm's time zone, so there's no nightly job to fall behind, and the barn screen, the dashboard and the texts always agree. Bags that were taken back are left out everywhere. When a delivery is entered in the same minute as a rack count, ties are broken by entry order, so a pallet recorded right after a count still adds to on hand.
+
+### Low-stock texts
+
+The check runs after any press that changes stock. When a feed is at or below its level, the function first **claims** the alert by stamping the feed's row, and only the request that wins the claim sends texts, so two presses arriving at the same moment can't double-text anyone. One text goes out per low spell. If stock stays low it repeats after 72 hours by default, and the flag clears once a delivery or count brings stock back up.
+
+The text carries the pace and the run-out date, because "low" alone doesn't tell you whether to order today or this week. It reads like this (the numbers here are only an example): *"Gosell Feed: Chicken feed is low, 5 bags left (alert at 10). Going through about 1 bag every 2.5 days, runs out around Jan 14. Time to order more."*
+
+## The admin dashboard
+
+A **Feed** tab inside the existing Gosell Gardens admin site, visible only to admins:
+
+- **Overview:** a card per feed with on hand, today, this week, this month and this year (with cost), cost per bag, pace and the run-out date, plus a usage chart by week (26 weeks) or month (12 months) showing bags and spend.
+- **Bag log:** every bag with its price; change a bag's feed and it re-prices automatically; show or hide bags that were taken back.
+- **Deliveries and counts:** record a pallet with its total cost, and optionally make that the new cost per bag, or enter a rack count.
+- **Settings:** feed types, prices, bag weights, alert levels, the undo window and who gets texts, with a test-text button.
+- **Devices:** add a Pi, download its `device.json`, issue a new key, and see when it last checked in and its health report.
+
 ## Key decisions and trade-offs
 
-**Buttons beat apps in a barn.** One press per scoop or bag is faster and more reliable than unlocking a phone, and anyone can do it without an account.
+**Buttons beat apps in a barn.** One press per bag is faster and more reliable than unlocking a phone, and anyone can do it without an account. The cost is that the device only knows what it's told, which is why rack counts exist.
 
-**Show the number where the work happens.** The screen shows current stock on the device itself, so the person doing chores sees it without looking anything up.
+**Save locally first, sync second.** Barn WiFi is the least reliable thing on the farm. Making the SD card the first source of truth means a press is never lost and never waits on the network. The trade-off is that the undo and second-bag logic have to live on the Pi, not the server.
+
+**IDs from the device, newest change wins.** Generating each bag's ID on the Pi and sending its latest state makes every upload safe to repeat. I chose that over a server-assigned ID with a separate undo call, which would have needed the network just to fix a mistake.
+
+**Price every bag when it's logged.** Storing the cost on each bag means a price change on the next pallet doesn't rewrite last month's spend. Monthly and yearly totals stay true to what was actually paid.
+
+**Compute on read, not on a schedule.** The summary is one SQL function rather than a stored running total. It's always consistent with the raw events, and correcting a bag in the log fixes every number at once.
+
+**Reuse what the farm already runs.** Supabase, Twilio and the admin site were already paid for and already monitored. The tracker added tables and two functions, not another vendor.
+
+**Show the number where the work happens.** The screen shows current stock on the device itself, so the person doing chores sees it without looking anything up, and the buzzer covers the days the screen is too cold to read.
+
+## Testing and rollout
+
+The Pi agent has 25 unit tests that run on any computer. They cover the undo rules, separate windows per button, the double-tap lockout, second-bag warnings, the offline queue and sync marking, a change made while an upload is in flight, rejected bags, every screen layout fitting in 16 characters, and the bytes the LCD driver sends. A `--simulate` mode drives the agent from a keyboard.
+
+Rollout follows a written checklist in the barn: log a bag, undo it, both buttons at once, a second bag, unplugging the router mid-press and watching the bag arrive after reconnecting, and a low-stock text.
+
+## Where it stands
+
+The device has been on the post in the pole barn since December 2026, checking in every five minutes. The first pallet of chicken feed and rack counts for both feeds are recorded, so on-hand numbers are live, and a test text has gone through. Every press so far was a test and was taken back, so the savings on this page will come from real use as the winter goes on.
